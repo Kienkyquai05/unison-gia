@@ -118,7 +118,7 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 .top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:16px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand img{height:38px}
+.brand img{height:38px;width:auto}
 .brand b{font:600 20px/1 "Cormorant Garamond",serif;letter-spacing:.16em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand small{display:block;font:500 10px/1.4 "Cormorant Garamond",serif;letter-spacing:.32em;color:var(--br)}
 .nav{display:flex;gap:22px;margin-left:auto;font-size:14px}
@@ -131,7 +131,7 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#home" aria-label="Unison Residences"><img src="mark.png" alt=""><span><b>UNISON</b><small>RESIDENCES</small></span></a>
+    <a class="brand" href="#home" aria-label="Unison Residences"><img src="mark.png" width="146" height="160" alt=""><span><b>UNISON</b><small>RESIDENCES</small></span></a>
     <nav class="nav"><a href="#search" data-t="navStay">Nơi ở</a><a href="#home" data-go="story" data-t="navAbout">Về Unison</a><a href="#home" data-go="direct" data-t="navWhy">Đặt trực tiếp</a><a href="#home" data-go="contact" data-t="navContact">Liên hệ</a></nav>
     <div class="lang" role="group" aria-label="Language"><button data-l="vi" class="on">VI</button><button data-l="en">EN</button><button data-l="zh">中文</button></div>
   </div>
@@ -165,7 +165,7 @@ body.calopen .sbar,body.calopen .dstick{z-index:88}
 .after{height:70px}@media(max-width:820px){.after{height:180px}.hero .copy{bottom:40%}.dots{bottom:33%}}
 </style>
 <section class="hero">
-  <div class="ph has" id="heroPh"><img class="on" src="img/harmony/1.webp" alt=""><img src="img/gamcau/1.webp" alt="" loading="lazy"><img src="img/dongxuan/1.webp" alt="" loading="lazy"><img src="img/thonhuom/1.webp" alt="" loading="lazy"></div>
+  <div class="ph has" id="heroPh"><img class="on" src="img/harmony/1.webp" srcset="img/harmony/1-m.webp 900w, img/harmony/1.webp 1600w" sizes="100vw" fetchpriority="high" alt=""><img data-src="img/gamcau/1.webp" data-srcset="img/gamcau/1-m.webp 900w, img/gamcau/1.webp 1600w" sizes="100vw" alt=""><img data-src="img/dongxuan/1.webp" data-srcset="img/dongxuan/1-m.webp 900w, img/dongxuan/1.webp 1600w" sizes="100vw" alt=""><img data-src="img/thonhuom/1.webp" data-srcset="img/thonhuom/1-m.webp 900w, img/thonhuom/1.webp 1600w" sizes="100vw" alt=""></div>
   <div class="shade"></div>
   <div class="copy"><h1 data-t="heroT">Ở giữa lòng phố cổ Hà Nội</h1><p data-t="heroP">Căn hộ dịch vụ và nhà nguyên căn quanh Hồ Gươm — rộng rãi, đầy đủ tiện nghi, có người hỗ trợ bạn mọi lúc.</p></div>
   <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
@@ -173,7 +173,7 @@ body.calopen .sbar,body.calopen .dstick{z-index:88}
     <div class="f"><label data-t="sWhere">Chọn nơi ở</label><button type="button" class="pick" data-pick><span class="pickTxt">Hà Nội</span></button></div>
     <div class="f"><label data-t="sIn">Ngày đến</label><button type="button" class="pick dp" data-cal="in"><span class="dIn"></span></button></div>
     <div class="f"><label data-t="sOut">Ngày đi</label><button type="button" class="pick dp" data-cal="out"><span class="dOut"></span></button></div>
-    <div class="f" style="border:0"><label data-t="sGuest">Số khách</label><select id="gst" class="gsel"></select></div>
+    <div class="f" style="border:0"><label data-t="sGuest" for="gst">Số khách</label><select id="gst" class="gsel"></select></div>
     <button class="go" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="gt" data-t="sGo">Tìm phòng</span></button>
   </form>
 </section>
@@ -205,7 +205,7 @@ body.calopen .sbar,body.calopen .dstick{z-index:88}
 .story{background:#21170f;color:#efe3d5}
 .story .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
 .story .ph{aspect-ratio:5/4;border-radius:18px}
-.story img{width:min(300px,70%);display:block;margin-bottom:22px}
+.story img{width:min(300px,70%);height:auto;display:block;margin-bottom:22px}
 .story p{color:#cdbba8}
 .story .ph>img{width:100%;margin:0}
 @media(max-width:760px){.story .wrap{grid-template-columns:1fr}}
@@ -215,7 +215,7 @@ body.calopen .sbar,body.calopen .dstick{z-index:88}
 @media(max-width:900px){.why{grid-template-columns:1fr 1fr}}@media(max-width:520px){.why{grid-template-columns:1fr}}
 </style>
 <section class="sec story" id="story"><div class="wrap">
-  <div><img src="logo-white.png" alt="Unison Residences"><h2 data-t="stT">Một mái nhà giữa nhịp sống Hà Thành</h2><p data-t="stP">Unison Residences là chuỗi căn hộ dịch vụ và nhà nguyên căn do người Hà Nội vận hành. Chúng tôi chọn những ngôi nhà ngay trong khu phố cổ để bạn bước ra là chạm vào Hà Nội: Hồ Gươm, chợ Đồng Xuân, những quán phở sáng sớm.</p><a class="btn" href="#search" style="display:inline-block;text-decoration:none;margin-top:8px" data-t="stB">Khám phá nơi ở</a></div>
+  <div><img src="logo-white.png" width="520" height="423" alt="Unison Residences"><h2 data-t="stT">Một mái nhà giữa nhịp sống Hà Thành</h2><p data-t="stP">Unison Residences là chuỗi căn hộ dịch vụ và nhà nguyên căn do người Hà Nội vận hành. Chúng tôi chọn những ngôi nhà ngay trong khu phố cổ để bạn bước ra là chạm vào Hà Nội: Hồ Gươm, chợ Đồng Xuân, những quán phở sáng sớm.</p><a class="btn" href="#search" style="display:inline-block;text-decoration:none;margin-top:8px" data-t="stB">Khám phá nơi ở</a></div>
   <div class="ph has"><img src="img/harmony/6.webp" alt="Unison Residences" loading="lazy"></div>
 </div></section>
 
@@ -322,7 +322,7 @@ body.mapmode footer,body.mapmode .demo{display:none}
   <div class="f"><label data-t="sWhere">Chọn nơi ở</label><button type="button" class="pick" data-pick><span class="pickTxt">Hà Nội</span></button></div>
   <div class="f"><label data-t="sIn">Ngày đến</label><button type="button" class="pick dp" data-cal="in"><span class="dIn"></span></button></div>
   <div class="f"><label data-t="sOut">Ngày đi</label><button type="button" class="pick dp" data-cal="out"><span class="dOut"></span></button></div>
-  <div class="f"><label data-t="sGuest">Số khách</label><select class="gsel" id="gst2"></select></div>
+  <div class="f"><label data-t="sGuest" for="gst2">Số khách</label><select class="gsel" id="gst2"></select></div>
   <button class="btn ghost" data-t="sGo">Tìm phòng</button>
 </form></div>
 <div id="srch">
@@ -483,7 +483,7 @@ body.on-house .top{position:relative}
 <style>
 footer{background:#1b130d;color:#cdbba8;padding:56px 0 30px;font-size:14.5px}
 footer .wrap{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px}
-footer img{width:190px}footer h4{color:#f1e3d2;font-weight:500;margin:0 0 10px}footer p{margin:4px 0}
+footer img{width:190px;height:auto}footer h4{color:#f1e3d2;font-weight:500;margin:0 0 10px}footer p{margin:4px 0}
 footer .legal{grid-column:1/-1;border-top:1px solid #3a2c20;padding-top:18px;font-size:13px;color:#8f7d6c}
 @media(max-width:760px){footer .wrap{grid-template-columns:1fr}}
 .fab{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:var(--grad);color:#fff;box-shadow:0 10px 30px rgba(60,30,10,.35);display:grid;place-items:center}
@@ -509,7 +509,7 @@ body.calopen .sb2{z-index:88}
 .opt b{font-weight:500;display:block}.opt small{color:var(--mute)}
 </style>
 <footer id="contact"><div class="wrap">
-  <div><img src="logo-white.png" alt="Unison Residences"><p style="margin-top:14px" data-t="ftP">Căn hộ dịch vụ và nhà nguyên căn tại phố cổ Hà Nội.</p></div>
+  <div><img src="logo-white.png" width="520" height="423" alt="Unison Residences"><p style="margin-top:14px" data-t="ftP">Căn hộ dịch vụ và nhà nguyên căn tại phố cổ Hà Nội.</p></div>
   <div><h4 data-t="ftC">Liên hệ đặt phòng</h4><p>Hotline/Zalo: <a href="tel:+84938936253" style="color:inherit">0938 936 253</a></p><p>WhatsApp: <a href="https://wa.me/84938936253" target="_blank" rel="noopener" style="color:inherit">+84 938 936 253</a></p><p>WeChat ID: Minhtran301</p><p>Telegram: <a href="https://t.me/kienkyquai05" target="_blank" rel="noopener" style="color:inherit">@kienkyquai05</a></p><p>Email: <a href="mailto:unisonhospitality2026@gmail.com" style="color:inherit">unisonhospitality2026@gmail.com</a></p></div>
   <div><h4 data-t="ftA">Trụ sở & lễ tân</h4><p>140 Phó Đức Chính, Hà Nội</p><p data-t="ftH">Lễ tân ban ngày · quản lý trực đêm</p><p data-t="ftL">Gửi hành lý miễn phí sau trả phòng</p></div>
   <div class="legal">© 2026 Unison Residences · <span data-t="ftLegal">Công ty TNHH Unison Hospitality · MST 0111422342 · 140 Phó Đức Chính, Phường Ba Đình, TP Hà Nội</span></div>
@@ -1050,7 +1050,7 @@ render();
  document.addEventListener("keydown",e=>{if(!lb.classList.contains("on"))return;if(e.key==="Escape")close();if(e.key==="ArrowLeft"){k--;show()}if(e.key==="ArrowRight"){k++;show()}});
  let sx=0;lb.addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});lb.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40){k+=d<0?1:-1;show()}});
  const hs=[...document.querySelectorAll("#heroPh img")],ds=[...document.querySelectorAll(".hero .dots i")];let hi=0;
- const go=n=>{hi=(n+hs.length)%hs.length;hs.forEach((x,i)=>x.classList.toggle("on",i===hi));ds.forEach((x,i)=>x.classList.toggle("on",i===hi))};
+ const ld=x=>{if(x.dataset.src){x.srcset=x.dataset.srcset;x.src=x.dataset.src;delete x.dataset.src}};addEventListener("load",()=>setTimeout(()=>hs.forEach(ld),2500));const go=n=>{hi=(n+hs.length)%hs.length;ld(hs[hi]);hs.forEach((x,i)=>x.classList.toggle("on",i===hi));ds.forEach((x,i)=>x.classList.toggle("on",i===hi))};
  ds.forEach((d,i)=>{d.style.cursor="pointer";d.onclick=()=>go(i)});setInterval(()=>go(hi+1),6000);
 })();
 </script>
