@@ -932,7 +932,7 @@ function calPos(scroll){
   cal.style.top=(r.bottom+10)+"px";cal.style.left=Math.max(12,Math.min(r.left-24,innerWidth-cal.offsetWidth-12))+"px";
 }
 function calOpen(btn){
-  C.anchor=btn;C.a=S.din;C.b=S.dout;C.mode=btn.dataset.cal;C.outFirst=C.mode==="out";
+  C.anchor=btn;C.a=S.din;C.b=S.dout;C.mode=btn.dataset.cal;C.outFirst=false;
   const d=pd(S.din);C.view=new Date(d.getFullYear(),d.getMonth(),1);C.open=true;
   calDraw();$("#cal").classList.add("on");$("#calBg").classList.add("on");document.body.classList.add("calopen");calPos(true);if(innerWidth<700){document.body.style.overflow="hidden";const a=pd(C.a||TODAY),el=$(`#calm .mo[data-ym="${a.getFullYear()}-${a.getMonth()}"]`);const bx=$("#calm");bx.scrollTop=el?el.getBoundingClientRect().top-bx.getBoundingClientRect().top+bx.scrollTop:0}
 }
