@@ -1000,7 +1000,7 @@ document.addEventListener("wheel",e=>{if(!e.target.closest("#mapc"))return;e.pre
 window.addEventListener("resize",()=>{if(mapMode)placeMap()});
 let SA=null;
 function sheetOpen(btn){SA=btn;const sh=$("#sheet");document.querySelectorAll(".f.act").forEach(x=>x.classList.remove("act"));
-  const drop=innerWidth>700;sh.classList.toggle("drop",drop);sh.classList.add("on");document.body.classList.add("calopen");
+  const drop=innerWidth>700;sh.classList.toggle("drop",drop);sh.classList.add("on");if(drop)document.body.classList.add("calopen");
   if(drop){btn.closest(".f").classList.add("act");sheetPos(true)}}
 function sheetPos(scroll){if(!SA||!$("#sheet").classList.contains("drop"))return;const form=SA.closest("form"),inn=$("#sheet .in");
   let r=form.getBoundingClientRect();if(scroll&&r.bottom+inn.offsetHeight+20>innerHeight){window.scrollBy(0,r.bottom+Math.min(inn.offsetHeight,innerHeight-160)+20-innerHeight);r=form.getBoundingClientRect()}
