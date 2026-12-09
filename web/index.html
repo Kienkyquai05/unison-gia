@@ -932,7 +932,7 @@ function calPos(scroll){
   cal.style.top=(r.bottom+10)+"px";cal.style.left=Math.max(12,Math.min(r.left-24,innerWidth-cal.offsetWidth-12))+"px";
 }
 function calOpen(btn){
-  C.anchor=btn;C.a=S.din;C.b=S.dout;C.mode=btn.dataset.cal;
+  C.anchor=btn;C.a=S.din;C.b=S.dout;C.mode=btn.dataset.cal;C.outFirst=C.mode==="out";
   const d=pd(S.din);C.view=new Date(d.getFullYear(),d.getMonth(),1);C.open=true;
   calDraw();$("#cal").classList.add("on");$("#calBg").classList.add("on");document.body.classList.add("calopen");calPos(true);if(innerWidth<700){document.body.style.overflow="hidden";const a=pd(C.a||TODAY),el=$(`#calm .mo[data-ym="${a.getFullYear()}-${a.getMonth()}"]`);const bx=$("#calm");bx.scrollTop=el?el.getBoundingClientRect().top-bx.getBoundingClientRect().top+bx.scrollTop:0}
 }
@@ -941,7 +941,8 @@ function calClose(){
   if(C.a&&!C.b){S.din=C.a;if(S.dout<=S.din){const x=pd(S.din);x.setDate(x.getDate()+1);S.dout=iso(x)}}
   $("#cal").classList.remove("on");$("#calBg").classList.remove("on");document.body.classList.remove("calopen");if(innerWidth<700)document.body.style.overflow="";paintDates();
 }
-function calPick(ds){
+function calPick(ds){const of=C.outFirst;C.outFirst=false;
+  if(!of&&C.a&&C.b){C.a=ds;C.b=null;C.mode="out";calDraw();return}
   if(C.mode==="in"||!C.a||ds<=C.a){C.a=ds;C.b=null;C.mode="out";calDraw();return}
   C.b=ds;S.din=C.a;S.dout=C.b;calDraw();paintDates();if(innerWidth>=700)setTimeout(calClose,280);
 }
