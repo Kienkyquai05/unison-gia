@@ -934,7 +934,7 @@ function calPos(scroll){
 function calOpen(btn){
   C.anchor=btn;C.a=S.din;C.b=S.dout;C.mode=btn.dataset.cal;
   const d=pd(S.din);C.view=new Date(d.getFullYear(),d.getMonth(),1);C.open=true;
-  calDraw();$("#cal").classList.add("on");$("#calBg").classList.add("on");document.body.classList.add("calopen");calPos(true);if(innerWidth<700){document.body.style.overflow="hidden";const a=pd(C.a||TODAY),el=$(`#calm .mo[data-ym="${a.getFullYear()}-${a.getMonth()}"]`);$("#calm").scrollTop=el?el.offsetTop-8:0}
+  calDraw();$("#cal").classList.add("on");$("#calBg").classList.add("on");document.body.classList.add("calopen");calPos(true);if(innerWidth<700){document.body.style.overflow="hidden";const a=pd(C.a||TODAY),el=$(`#calm .mo[data-ym="${a.getFullYear()}-${a.getMonth()}"]`);const bx=$("#calm");bx.scrollTop=el?el.getBoundingClientRect().top-bx.getBoundingClientRect().top+bx.scrollTop:0}
 }
 function calClose(){
   if(!C.open)return;C.open=false;
