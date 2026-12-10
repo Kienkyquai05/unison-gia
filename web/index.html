@@ -753,7 +753,7 @@ function placeMap(){if(!LM)return;
 function drawPins(l){const m=$("#mpins");if(!m)return;m.innerHTML=l.map(h=>`<button class="pin ${selH===h.id?"hl":""}" data-pin="${h.id}">${fmt(h.price)} đ</button>`).join("");if(selH&&!l.find(h=>h.id===selH))closePop();placeMap()}
 function openPop(id){selH=id;const h=H.find(z=>z.id===id);
   $("#mpop").innerHTML=`<button class="x" data-popx aria-label="Close">✕</button>${pi(P(h.id,1,1),h.name)}<div class="t"><b>${h.name}</b><small>${h.addr}</small><div class="r"><strong>${fmt(h.price)} đ</strong><a class="btn" href="#h-${h.id}" style="text-decoration:none">${t("pick")}</a></div></div>`;
-  $("#mpop").classList.add("on");hlCard(id);placeMap();
+  $("#mpop").classList.add("on");hlCard(id);placeMap();if(LM){const p=LM.latLngToContainerPoint([h.lat,h.lng]),c=LM.getSize();let dx=0,dy=0;if(p.y<300)dy=p.y-300;if(p.x<150)dx=p.x-150;else if(p.x>c.x-150)dx=p.x-(c.x-150);if(dx||dy)LM.panBy([dx,dy])}
   const card=document.querySelector(`.rc[data-h="${id}"]`),lc=$(".listc");if(card&&mapMode&&innerWidth>900)lc.scrollTo({top:card.offsetTop-lc.offsetTop-80,behavior:"smooth"})}
 function closePop(){selH=null;$("#mpop").classList.remove("on");hlCard(null)}
 function hlCard(id){document.querySelectorAll(".rc").forEach(c=>c.classList.toggle("hl",c.dataset.h===id));document.querySelectorAll(".pin").forEach(p=>p.classList.toggle("hl",p.dataset.pin===id))}
