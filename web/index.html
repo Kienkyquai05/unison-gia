@@ -294,7 +294,7 @@ body.on-search .top{position:relative}
 .mclose{top:16px;right:16px;padding:0 18px;display:flex;gap:8px;align-items:center;font-weight:500}
 .mcol{top:16px;left:16px;font-size:20px}
 .mzoom{position:absolute;right:16px;bottom:96px;z-index:3;display:flex;flex-direction:column;gap:8px}.mzoom .mbtn{position:static;font-size:20px}
-#lmap{position:absolute;inset:0;z-index:0}#mpins,#mlm{position:absolute;inset:0;z-index:2;pointer-events:none}#mpins .pin{pointer-events:auto}.mapc .leaflet-container{font:inherit;background:light-dark(#efe9df,#1c1713)}
+#lmap{position:absolute;inset:0;z-index:0}.mapc .leaflet-attribution-flag{display:none!important}#mpins,#mlm{position:absolute;inset:0;z-index:2;pointer-events:none}#mpins .pin{pointer-events:auto}.mapc .leaflet-container{font:inherit;background:light-dark(#efe9df,#1c1713)}
 .zhm{position:absolute;inset:0;overflow:auto;padding:76px 16px 60px;touch-action:auto;cursor:auto;-webkit-overflow-scrolling:touch}.zhm .zr{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 auto 10px;max-width:640px}.zhm b{display:block;font-weight:600}.zhm small{display:block;color:var(--mute);font-size:12.5px}.zhm strong{color:var(--br);font-size:14px}.zhm .zl{display:flex;flex-direction:column;gap:6px}.zhm .zl a{white-space:nowrap;border:1px solid var(--br2);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--br);text-decoration:none;text-align:center}
 .mnote{position:absolute;left:16px;bottom:16px;z-index:3;font-size:12px;color:var(--mute);background:var(--card);border-radius:8px;padding:4px 10px}
 .pin{position:absolute;z-index:2;transform:translate(-50%,-100%);background:var(--card);border:1.5px solid var(--br);color:var(--br);font-weight:600;font-size:13px;padding:6px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 4px 14px rgba(120,70,30,.25);cursor:pointer}
@@ -743,7 +743,7 @@ function drawMap(){const c=$("#mapc");if(LM){LM.remove();LM=null}c.style.touchAc
   if(lang==="zh"){zhMapList();return}
   c.innerHTML=`<div id="lmap"></div><div id="mlm"></div><div id="mpins"></div>`;
   lfLoad(()=>{if(!mapMode||lang==="zh"||!$("#lmap")||LM)return;
-    LM=L.map("lmap",{zoomControl:false,minZoom:12,maxZoom:19});
+    LM=L.map("lmap",{zoomControl:false,minZoom:12,maxZoom:19});LM.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(LM);
     const ps=filtered().length?filtered():H;LM.fitBounds(ps.map(h=>[h.lat,h.lng]),{padding:[70,70],maxZoom:16});
     LM.on("move zoom resize",placeMap);drawPins(filtered());setTimeout(()=>{if(LM){LM.invalidateSize();placeMap()}},80)})}
