@@ -294,6 +294,8 @@ body.on-search .top{position:relative}
 .mclose{top:16px;right:16px;padding:0 18px;display:flex;gap:8px;align-items:center;font-weight:500}
 .mcol{top:16px;left:16px;font-size:20px}
 .mzoom{position:absolute;right:16px;bottom:96px;z-index:3;display:flex;flex-direction:column;gap:8px}.mzoom .mbtn{position:static;font-size:20px}
+#lmap{position:absolute;inset:0;z-index:0}#mpins,#mlm{position:absolute;inset:0;z-index:2;pointer-events:none}#mpins .pin{pointer-events:auto}.mapc .leaflet-container{font:inherit;background:light-dark(#efe9df,#1c1713)}
+.zhm{position:absolute;inset:0;overflow:auto;padding:76px 16px 60px;touch-action:auto;cursor:auto;-webkit-overflow-scrolling:touch}.zhm .zr{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 auto 10px;max-width:640px}.zhm b{display:block;font-weight:600}.zhm small{display:block;color:var(--mute);font-size:12.5px}.zhm strong{color:var(--br);font-size:14px}.zhm .zl{display:flex;flex-direction:column;gap:6px}.zhm .zl a{white-space:nowrap;border:1px solid var(--br2);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--br);text-decoration:none;text-align:center}
 .mnote{position:absolute;left:16px;bottom:16px;z-index:3;font-size:12px;color:var(--mute);background:var(--card);border-radius:8px;padding:4px 10px}
 .pin{position:absolute;z-index:2;transform:translate(-50%,-100%);background:var(--card);border:1.5px solid var(--br);color:var(--br);font-weight:600;font-size:13px;padding:6px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 4px 14px rgba(120,70,30,.25);cursor:pointer}
 .pin::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--br);border-bottom:0}
@@ -588,13 +590,13 @@ function gRate(hid,ri,a,b){if(!GIA)return null;const R=GIA.r[hid+":"+ri];if(!R)r
 function gFrom(hid,ri){if(!GIA)return null;const R=GIA.r[hid+":"+ri];if(!R)return null;const o=Math.max(0,gIdx(iso(new Date())));let m=1/0;for(let i=o;i<Math.min(R.p.length,o+60);i++)if(R.a[i]>0&&R.p[i]<m)m=R.p[i];return m<1/0?m:null}
 function applyRates(){if(!GIA)return;H.forEach(h=>{h.rooms.forEach((r,i)=>{const g=gRate(h.id,i,S.din,S.dout);r.so=false;r.ms=0;if(g){r.p=Math.round(g.per/1e4)*1e4;if(!g.ok)r.so=true;else if(g.n<g.ms)r.ms=g.ms}else{const f=gFrom(h.id,i);if(f)r.p=Math.round(f/1e4)*1e4}});const v=h.rooms.map((r,i)=>gFrom(h.id,i)).filter(Boolean);if(v.length)h.price=Math.round(Math.min(...v)/1e4)*1e4})}
 function gUpd(){if(!GIA)return"";const d=new Date(GIA.u);return({vi:"Giá thật, cập nhật ",en:"Live price, updated ",zh:"实时价格，更新于 "})[lang]+d.toLocaleString(lang==="zh"?"zh-CN":lang==="en"?"en-GB":"vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}
-fetch("gia.php?v="+Date.now()).then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch("data/gia.json?v="+Date.now()).then(r=>r.ok?r.json():null)).then(j=>{/* bỏ qua số liệu cũ hơn 48 giờ: tác vụ cập nhật có thể đã ngừng chạy */if(j&&j.r&&j.u&&Date.now()-new Date(j.u)<1728e5){GIA=j;applyRates();if(typeof route==="function")route()}}).catch(()=>{});
+fetch("gia.php?v="+Date.now()).then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch("data/gia.json?v="+Date.now()).then(r=>r.ok?r.json():null)).then(j=>{if(j&&j.r){GIA=j;applyRates();if(typeof route==="function")route()}}).catch(()=>{});
 const RK={
-vi:{trip:"Kế hoạch chuyến đi",area:"Ưu tiên khu vực",type:"Loại hình",price:"Phạm vi giá",per:"1 đêm, giá thấp nhất",clr:"Xóa bộ lọc",map:"Xem bản đồ",close:"Đóng",city:"Địa điểm",homes:"Nơi ở của Unison",sort:"Sắp xếp",s_pop:"Phổ biến nhất",s_lo:"Giá thấp đến cao",s_hi:"Giá cao đến thấp",n:n=>n+" lựa chọn",flt:"Lọc",mapB:"Bản đồ",done:"Xem kết quả",none:"Không có nơi ở phù hợp. Thử bỏ bớt bộ lọc.",pmT:"Đặt trực tiếp – giá tốt hơn trên OTA",pmP:"Không qua sàn trung gian, có người hỗ trợ bạn suốt kỳ ở.",fit:"PHÙ HỢP:",newB:"Mới",left:n=>"Chỉ còn "+n+" phòng",mnote:"Bản đồ tạm · ghim theo tọa độ Google Maps",
+vi:{trip:"Kế hoạch chuyến đi",area:"Ưu tiên khu vực",type:"Loại hình",price:"Phạm vi giá",per:"1 đêm, giá thấp nhất",clr:"Xóa bộ lọc",map:"Xem bản đồ",close:"Đóng",city:"Địa điểm",homes:"Nơi ở của Unison",sort:"Sắp xếp",s_pop:"Phổ biến nhất",s_lo:"Giá thấp đến cao",s_hi:"Giá cao đến thấp",n:n=>n+" lựa chọn",flt:"Lọc",mapB:"Bản đồ",done:"Xem kết quả",none:"Không có nơi ở phù hợp. Thử bỏ bớt bộ lọc.",pmT:"Đặt trực tiếp – giá tốt hơn trên OTA",pmP:"Không qua sàn trung gian, có người hỗ trợ bạn suốt kỳ ở.",fit:"PHÙ HỢP:",newB:"Mới",left:n=>"Chỉ còn "+n+" phòng",mnote:"Kéo và phóng to để xem quanh khu",
  T:{family:"Gia đình",bigfam:"Đại gia đình",group:"Nhóm đông",friends:"Nhóm bạn",biz:"Công tác",long:"Ở dài ngày",explore:"Khám phá phố cổ",food:"Ăn uống, mua sắm",quiet:"Ở yên tĩnh"},A:{old:"Phố cổ",lake:"Gần Hồ Gươm",truc:"Trúc Bạch · Hồ Tây",citadel:"Gần Hoàng thành"},Y:{apt:"Căn hộ dịch vụ",whole:"Nguyên căn"}},
-en:{trip:"Trip type",area:"Preferred area",type:"Property type",price:"Price range",per:"1 night, lowest price",clr:"Clear filters",map:"View map",close:"Close",city:"Destination",homes:"Unison stays",sort:"Sort by",s_pop:"Most popular",s_lo:"Price: low to high",s_hi:"Price: high to low",n:n=>n+" options",flt:"Filters",mapB:"Map",done:"Show results",none:"No stays match. Try removing a filter.",pmT:"Book direct – better than OTA prices",pmP:"No middleman, and real people to help you during your stay.",fit:"GOOD FOR:",newB:"New",left:n=>"Only "+n+" left",mnote:"Temporary map · pins from Google Maps coordinates",
+en:{trip:"Trip type",area:"Preferred area",type:"Property type",price:"Price range",per:"1 night, lowest price",clr:"Clear filters",map:"View map",close:"Close",city:"Destination",homes:"Unison stays",sort:"Sort by",s_pop:"Most popular",s_lo:"Price: low to high",s_hi:"Price: high to low",n:n=>n+" options",flt:"Filters",mapB:"Map",done:"Show results",none:"No stays match. Try removing a filter.",pmT:"Book direct – better than OTA prices",pmP:"No middleman, and real people to help you during your stay.",fit:"GOOD FOR:",newB:"New",left:n=>"Only "+n+" left",mnote:"Drag and zoom to explore the area",
  T:{family:"Families",bigfam:"Big families",group:"Large groups",friends:"Friends",biz:"Business",long:"Long stays",explore:"Old Quarter",food:"Food & shopping",quiet:"Quiet stay"},A:{old:"Old Quarter",lake:"Near Hoan Kiem Lake",truc:"Truc Bach · West Lake",citadel:"Near the Citadel"},Y:{apt:"Serviced apartment",whole:"Whole house"}},
-zh:{trip:"出行类型",area:"区域偏好",type:"房源类型",price:"价格范围",per:"1 晚，最低价",clr:"清除筛选",map:"查看地图",close:"关闭",city:"目的地",homes:"Unison 的住宿",sort:"排序",s_pop:"最受欢迎",s_lo:"价格从低到高",s_hi:"价格从高到低",n:n=>n+" 个选择",flt:"筛选",mapB:"地图",done:"查看结果",none:"没有符合条件的住宿，请减少筛选条件。",pmT:"直接预订 – 比 OTA 更优惠",pmP:"没有中间平台，入住期间随时有人帮忙。",fit:"适合：",newB:"新",left:n=>"仅剩 "+n+" 间",mnote:"临时地图 · 按 Google 地图坐标标注",
+zh:{trip:"出行类型",area:"区域偏好",type:"房源类型",price:"价格范围",per:"1 晚，最低价",clr:"清除筛选",map:"查看地图",close:"关闭",city:"目的地",homes:"Unison 的住宿",sort:"排序",s_pop:"最受欢迎",s_lo:"价格从低到高",s_hi:"价格从高到低",n:n=>n+" 个选择",flt:"筛选",mapB:"地图",done:"查看结果",none:"没有符合条件的住宿，请减少筛选条件。",pmT:"直接预订 – 比 OTA 更优惠",pmP:"没有中间平台，入住期间随时有人帮忙。",fit:"适合：",newB:"新",left:n=>"仅剩 "+n+" 间",mnote:"点击链接用高德或百度地图查看位置",
  T:{family:"家庭",bigfam:"大家庭",group:"多人团",friends:"朋友",biz:"商务",long:"长住",explore:"老城区",food:"美食购物",quiet:"安静入住"},A:{old:"老城区",lake:"近还剑湖",truc:"竹帛湖 · 西湖",citadel:"近升龙皇城"},Y:{apt:"服务式公寓",whole:"整栋"}}};
 const R=k=>RK[lang][k];
 const PMIN=500000,PMAX=15000000;
@@ -732,13 +734,20 @@ function mapSvg(mini){
   <ellipse cx="${tb[0]}" cy="${tb[1]}" rx="70" ry="46" fill="${water}" transform="rotate(-15 ${tb[0]} ${tb[1]})"/>
   ${mini?H.map(h=>{const[x,y]=prj(h.lat,h.lng);return `<circle cx="${x}" cy="${y}" r="14" fill="#a8774b" stroke="#fff" stroke-width="4"/>`}).join(""):""}</svg>`}
 const MV={x:0,y:0,k:1,reset(){this.x=0;this.y=0;this.k=1}};
-function mapXY(la,ln){const c=$("#mapc"),W=c.clientWidth,Hh=c.clientHeight,sc=Math.max(W/MW,Hh/MH)*MV.k,[px,py]=prj(la,ln);return[(px-MW/2)*sc+W/2+MV.x,(py-MH/2)*sc+Hh/2+MV.y]}
-function drawMap(){const c=$("#mapc");c.innerHTML=`<img id="msvg" src="map-hanoi.webp" alt="" draggable="false"><div id="mlm"></div><div id="mpins"></div>`;
-  const W=c.clientWidth,Hh=c.clientHeight,sc=Math.max(W/MW,Hh/MH)*MV.k,ps=filtered().length?filtered():H,av=ps.map(h=>prj(h.lat,h.lng)).reduce((a,b)=>[a[0]+b[0]/ps.length,a[1]+b[1]/ps.length],[0,0]);
-  MV.x=-(av[0]-MW/2)*sc;MV.y=-(av[1]-MH/2)*sc;placeMap();drawPins(filtered())}
-function placeMap(){const c=$("#mapc");if(!c||!$("#msvg"))return;const W=c.clientWidth,Hh=c.clientHeight,sc=Math.max(W/MW,Hh/MH)*MV.k;const lx=Math.max(0,(MW*sc-W)/2),ly=Math.max(0,(MH*sc-Hh)/2);MV.x=Math.min(lx,Math.max(-lx,MV.x));MV.y=Math.min(ly,Math.max(-ly,MV.y));
-  const sv=$("#msvg");sv.style.cssText="max-width:none;user-select:none;pointer-events:none;"+`position:absolute;width:${MW*sc}px;height:${MH*sc}px;left:${W/2-MW*sc/2+MV.x}px;top:${Hh/2-MH*sc/2+MV.y}px`;
-  $("#mlm").innerHTML=LMK.map(([n,a,b])=>{const[x,y]=mapXY(a,b);return `<span class="lm" style="left:${x}px;top:${y}px">${n}</span>`}).join("");
+let LM=null;
+function lfLoad(cb){if(window.L&&L.map)return cb();if(!document.getElementById("lfcss")){const l=document.createElement("link");l.id="lfcss";l.rel="stylesheet";l.href="lib/leaflet/leaflet.css";document.head.appendChild(l)}const x=document.createElement("script");x.src="lib/leaflet/leaflet.js";x.onload=cb;document.head.appendChild(x)}
+function mapXY(la,ln){if(!LM)return[-9999,-9999];const p=LM.latLngToContainerPoint([la,ln]);return[p.x,p.y]}
+function zhMapList(){const c=$("#mapc"),ps=filtered().length?filtered():H;c.style.touchAction="auto";c.style.cursor="auto";
+  c.innerHTML=`<div class="zhm">${ps.map(h=>`<div class="zr"><div><b>${h.name}</b><small>${h.addr}</small><strong>${fmt(h.price)} đ</strong></div><div class="zl"><a href="https://uri.amap.com/marker?position=${h.lng},${h.lat}&name=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">高德地图 ↗</a><a href="https://api.map.baidu.com/marker?location=${h.lat},${h.lng}&title=${encodeURIComponent(h.name)}&content=${encodeURIComponent(h.addr)}&coord_type=wgs84&output=html" target="_blank" rel="noopener">百度地图 ↗</a><a href="#h-${h.id}">${t("pick")}</a></div></div>`).join("")}</div>`}
+function drawMap(){const c=$("#mapc");if(LM){LM.remove();LM=null}c.style.touchAction="";c.style.cursor="";
+  if(lang==="zh"){zhMapList();return}
+  c.innerHTML=`<div id="lmap"></div><div id="mlm"></div><div id="mpins"></div>`;
+  lfLoad(()=>{if(!mapMode||lang==="zh"||!$("#lmap")||LM)return;
+    LM=L.map("lmap",{zoomControl:false,minZoom:12,maxZoom:19});
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(LM);
+    const ps=filtered().length?filtered():H;LM.fitBounds(ps.map(h=>[h.lat,h.lng]),{padding:[70,70],maxZoom:16});
+    LM.on("move zoom resize",placeMap);drawPins(filtered());setTimeout(()=>{if(LM){LM.invalidateSize();placeMap()}},80)})}
+function placeMap(){if(!LM)return;
   document.querySelectorAll(".pin").forEach(p=>{const h=H.find(z=>z.id===p.dataset.pin);const[x,y]=mapXY(h.lat,h.lng);p.style.left=x+"px";p.style.top=y+"px"});
   if(selH){const h=H.find(z=>z.id===selH);const[x,y]=mapXY(h.lat,h.lng);$("#mpop").style.left=x+"px";$("#mpop").style.top=y+"px"}}
 function drawPins(l){const m=$("#mpins");if(!m)return;m.innerHTML=l.map(h=>`<button class="pin ${selH===h.id?"hl":""}" data-pin="${h.id}">${fmt(h.price)} đ</button>`).join("");if(selH&&!l.find(h=>h.id===selH))closePop();placeMap()}
@@ -991,7 +1000,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#calX")||e.target.clo
   if(e.target.closest("[data-map]")){mapMode=e.target.closest("#mBtn")?!mapMode:true;selH=null;search();window.scrollTo(0,0);return}
   if(e.target.closest("[data-mapx]")){mapMode=false;selH=null;$("#srch").classList.remove("nolist");search();return}
   if(e.target.closest("[data-col]")){const s2=$("#srch");s2.classList.toggle("nolist");e.target.closest("[data-col]").textContent=s2.classList.contains("nolist")?"›":"‹";setTimeout(placeMap,30);return}
-  const z=e.target.closest("[data-z]");if(z){MV.k=Math.min(2.5,Math.max(1,MV.k*(+z.dataset.z>0?1.4:1/1.4)));placeMap();return}
+  const z=e.target.closest("[data-z]");if(z){if(LM){+z.dataset.z>0?LM.zoomIn():LM.zoomOut()}return}
   const pn=e.target.closest("[data-pin]");if(pn){openPop(pn.dataset.pin);return}
   if(e.target.closest("[data-popx]")){closePop();return}
   const ty=e.target.closest("[data-ty]");if(ty){const k=ty.dataset.ty;F.type.has(k)?F.type.delete(k):F.type.add(k);ty.classList.toggle("on");listOnly();return}
@@ -1009,11 +1018,11 @@ document.addEventListener("change",e=>{if(e.target.name==="pm"){pm=e.target.valu
 document.addEventListener("input",e=>{if(e.target.id==="rmin"||e.target.id==="rmax"){let a=+$("#rmin").value,b=+$("#rmax").value;if(a>b-100000){if(e.target.id==="rmin")a=b-100000;else b=a+100000;$("#rmin").value=a;$("#rmax").value=b}F.min=a;F.max=b;paintRange();listOnly()}});
 document.addEventListener("mouseover",e=>{const c=e.target.closest(".rc");if(c&&mapMode)document.querySelectorAll(".pin").forEach(p=>p.classList.toggle("hl",p.dataset.pin===c.dataset.h||p.dataset.pin===selH))});
 let drag=null,dragMoved=false;
-document.addEventListener("pointerdown",e=>{const c=e.target.closest("#mapc");if(!c||e.target.closest(".pin,.mpop,.mbtn"))return;e.preventDefault();drag={x:e.clientX,y:e.clientY,ox:MV.x,oy:MV.y};dragMoved=false;c.style.cursor="grabbing"});
+document.addEventListener("pointerdown",e=>{if(!$("#msvg"))return;const c=e.target.closest("#mapc");if(!c||e.target.closest(".pin,.mpop,.mbtn"))return;e.preventDefault();drag={x:e.clientX,y:e.clientY,ox:MV.x,oy:MV.y};dragMoved=false;c.style.cursor="grabbing"});
 document.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)dragMoved=true;MV.x=drag.ox+dx;MV.y=drag.oy+dy;placeMap()});
 document.addEventListener("pointerup",()=>{if(drag){drag=null;const c=$("#mapc");if(c)c.style.cursor=""}});
-document.addEventListener("wheel",e=>{if(!e.target.closest("#mapc"))return;e.preventDefault();MV.k=Math.min(2.5,Math.max(1,MV.k*(e.deltaY<0?1.15:1/1.15)));placeMap()},{passive:false});
-window.addEventListener("resize",()=>{if(mapMode)placeMap()});
+document.addEventListener("wheel",e=>{if(!$("#msvg")||!e.target.closest("#mapc"))return;e.preventDefault();MV.k=Math.min(2.5,Math.max(1,MV.k*(e.deltaY<0?1.15:1/1.15)));placeMap()},{passive:false});
+window.addEventListener("resize",()=>{if(mapMode){if(LM)LM.invalidateSize();placeMap()}});
 let SA=null;
 function sheetOpen(btn){SA=btn;const sh=$("#sheet");document.querySelectorAll(".f.act").forEach(x=>x.classList.remove("act"));
   const drop=innerWidth>700;sh.classList.toggle("drop",drop);sh.classList.add("on");if(drop)document.body.classList.add("calopen");
