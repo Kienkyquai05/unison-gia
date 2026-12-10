@@ -580,7 +580,7 @@ const H=[
   price:null,rooms:[{n:L3("Nguyên căn 4 phòng ngủ","Whole house, 4 bedrooms","整栋 4 卧室"),m:140,bed:L3("4 phòng ngủ · 6 giường","4 bedrooms · 6 beds","4 间卧室 · 6 张床"),g:11,f:L3(["Phòng chiếu phim","Bếp đầy đủ","Không có thang máy"],["Cinema room","Full kitchen","No lift"],["影音室","完整厨房","无电梯"]),p:3200000}],
   near:["Phố Đường Tàu","Cột cờ Hà Nội","Hoàng thành Thăng Long","Nhà thờ Lớn","Hồ Hoàn Kiếm"]}
 ];
-const META={harmony:{lat:21.0459736,lng:105.8429822,type:"apt",trip:["family","biz","long"],ak:"truc"},thonhuom:{lat:21.0282862,lng:105.8442177,type:"whole",trip:["family","friends","explore"],ak:"lake"},gamcau:{lat:21.0396414,lng:105.8488184,type:"whole",trip:["bigfam","group","explore"],ak:"old"},dongxuan:{lat:21.0374369,lng:105.8489341,type:"whole",trip:["family","friends","food"],ak:"old"},lynamde:{lat:21.0309271,lng:105.8442478,type:"whole",trip:["family","friends","quiet"],ak:"citadel"}};
+const META={harmony:{lat:21.04597,lng:105.843051,type:"apt",trip:["family","biz","long"],ak:"truc"},thonhuom:{lat:21.028299,lng:105.844164,type:"whole",trip:["family","friends","explore"],ak:"lake"},gamcau:{lat:21.03952,lng:105.848675,type:"whole",trip:["bigfam","group","explore"],ak:"old"},dongxuan:{lat:21.0375085,lng:105.8490207,type:"whole",trip:["family","friends","food"],ak:"old"},lynamde:{lat:21.031057,lng:105.844196,type:"whole",trip:["family","friends","quiet"],ak:"citadel"}};
 H.forEach(h=>{Object.assign(h,META[h.id]);h.price=Math.min(...h.rooms.map(r=>r.p))});
 
 /* Giá thật: data/gia.json (giá PriceLabs + phòng trống OnePMS, tác vụ cập nhật mỗi giờ) */
