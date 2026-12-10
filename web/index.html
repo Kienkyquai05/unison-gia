@@ -737,9 +737,9 @@ const MV={x:0,y:0,k:1,reset(){this.x=0;this.y=0;this.k=1}};
 let LM=null;
 function lfLoad(cb){if(window.L&&L.map)return cb();if(!document.getElementById("lfcss")){const l=document.createElement("link");l.id="lfcss";l.rel="stylesheet";l.href="lib/leaflet/leaflet.css";document.head.appendChild(l)}const x=document.createElement("script");x.src="lib/leaflet/leaflet.js";x.onload=cb;document.head.appendChild(x)}
 function mapXY(la,ln){if(!LM)return[-9999,-9999];const p=LM.latLngToContainerPoint([la,ln]);return[p.x,p.y]}
-function zhMapList(){const c=$("#mapc"),ps=filtered().length?filtered():H;c.style.touchAction="auto";c.style.cursor="auto";
+function zhMapList(){if(selH)closePop();const c=$("#mapc"),ps=filtered().length?filtered():H;c.style.touchAction="auto";c.style.cursor="auto";
   c.innerHTML=`<div class="zhm">${ps.map(h=>`<div class="zr"><div><b>${h.name}</b><small>${h.addr}</small><strong>${fmt(h.price)} đ</strong></div><div class="zl"><a href="https://uri.amap.com/marker?position=${h.lng},${h.lat}&name=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">高德地图 ↗</a><a href="https://api.map.baidu.com/marker?location=${h.lat},${h.lng}&title=${encodeURIComponent(h.name)}&content=${encodeURIComponent(h.addr)}&coord_type=wgs84&output=html" target="_blank" rel="noopener">百度地图 ↗</a><a href="#h-${h.id}">${t("pick")}</a></div></div>`).join("")}</div>`}
-function drawMap(){const c=$("#mapc");if(LM){LM.remove();LM=null}c.style.touchAction="";c.style.cursor="";
+function drawMap(){const c=$("#mapc");if(LM){LM.remove();LM=null}c.style.touchAction="";c.style.cursor="";const mz=document.querySelector(".mzoom");if(mz)mz.style.display=lang==="zh"?"none":"";
   if(lang==="zh"){zhMapList();return}
   c.innerHTML=`<div id="lmap"></div><div id="mlm"></div><div id="mpins"></div>`;
   lfLoad(()=>{if(!mapMode||lang==="zh"||!$("#lmap")||LM)return;
