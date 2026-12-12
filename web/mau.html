@@ -88,6 +88,13 @@ html[lang^=zh] p,html[lang^=zh] .ds{letter-spacing:.02em}
  .listc .bar .sort label{display:none}
  .listc .bar .sort select{font-size:13.5px;width:100%}
 }
+
+/* 12/12: logo ngang từ file gốc + tên cơ sở dùng chữ không chân cho rõ dấu */
+.brand img.lgh{height:50px;width:auto}
+@media(max-width:820px){.brand img.lgh{height:40px}}
+html .hcard h3,html .dgrid h1,html .rc h3{font-family:Montserrat,"PingFang SC","Microsoft YaHei",sans-serif!important;font-weight:500!important;letter-spacing:.01em!important;line-height:1.3!important}
+html .hcard h3{font-size:20px!important}
+html .dgrid h1{font-size:clamp(28px,3.2vw,38px)!important}
 </style>
 <style>
 /* VOICE quiet luxury, warm, hospitable — like a boutique hotel lobby
@@ -177,7 +184,7 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#home" aria-label="Unison Residences"><img src="mark.png?v=2" width="146" height="160" alt=""><span><b>UNISON</b><small>RESIDENCES</small></span></a>
+    <a class="brand" href="#home" aria-label="Unison Residences"><img class="lgh" src="logo-ngang.png?v=2" srcset="logo-ngang.png?v=2 1x, logo-ngang@2.png?v=2 2x" width="429" height="132" alt="Unison Residences"></a>
     <nav class="nav"><a href="#search" data-t="navStay">Nơi ở</a><a href="#home" data-go="story" data-t="navAbout">Về Unison</a><a href="#home" data-go="direct" data-t="navWhy">Đặt trực tiếp</a><a href="#home" data-go="contact" data-t="navContact">Liên hệ</a></nav>
     <div class="lang" role="group" aria-label="Language"><button data-l="vi" class="on">VI</button><button data-l="en">EN</button><button data-l="zh">中文</button></div>
   </div>
