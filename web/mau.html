@@ -257,6 +257,9 @@ body.on-search .top{position:relative}
 .rc{border:1.5px solid #cdb194!important;box-shadow:0 6px 22px -14px rgba(90,55,25,.45);margin-bottom:26px!important}
 .rc .pc .sox{display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:100%}.rc .pc .sox b{color:#a3472a;font-size:15.5px;font-weight:600;line-height:1.3;white-space:normal;text-align:right}
 @media(max-width:760px){.rc .pc .sox{align-items:flex-start}.rc .pc .sox b{text-align:left}}
+.rc .pc .altx{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px}.altx .nd{background:#fff1e3;color:#b0641f;font-size:12px;font-weight:500;padding:4px 9px;border-radius:8px;margin-bottom:4px;white-space:normal}.altx small{line-height:1.45}.altx .nw{white-space:nowrap}
+button.rb{border:0;cursor:pointer;font:inherit}.rtr button.rb{font-size:12.5px;padding:6px 8px}
+@media(max-width:760px){.rc .pc .altx{align-items:flex-start;text-align:left}.rtr button.rb{display:block!important;grid-column:1/-1}}
 #ldg{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(250,246,241,.55);backdrop-filter:blur(2px)}#ldg.on{display:flex}
 #ldg .ldc{background:#fff;border:1px solid #e3d5c4;border-radius:16px;padding:22px 28px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 16px 40px -18px rgba(90,55,25,.5);max-width:86vw;text-align:center}
 #ldg b{font-weight:500;font-size:15px}#ldg small{font-size:12.5px;color:var(--mute)}
@@ -605,9 +608,14 @@ let GIA=null;
 const gIdx=x=>Math.round((new Date(x)-new Date(GIA.s))/864e5);
 function gRate(hid,ri,a,b){if(!GIA)return null;const R=GIA.r[hid+":"+ri];if(!R)return null;const i0=gIdx(a),i1=gIdx(b);if(i0<0||i1>R.p.length||i1<=i0)return null;let t=0,ok=true;for(let i=i0;i<i1;i++){t+=R.p[i];if(!(R.a[i]>0))ok=false}return{per:t/(i1-i0),ok,ms:R.m[i0]||1,n:i1-i0}}
 function gFrom(hid,ri){if(!GIA)return null;const R=GIA.r[hid+":"+ri];if(!R)return null;const o=Math.max(0,gIdx(iso(new Date())));let m=1/0;for(let i=o;i<Math.min(R.p.length,o+60);i++)if(R.a[i]>0&&R.p[i]<m)m=R.p[i];return m<1/0?m:null}
-function applyRates(){if(!GIA)return;H.forEach(h=>{h.rooms.forEach((r,i)=>{const g=gRate(h.id,i,S.din,S.dout);r.so=false;r.ms=0;if(g){r.p=Math.round(g.per/1e4)*1e4;if(!g.ok)r.so=true;else if(g.n<g.ms)r.ms=g.ms}else{const f=gFrom(h.id,i);if(f)r.p=Math.round(f/1e4)*1e4}});const v=h.rooms.map((r,i)=>gFrom(h.id,i)).filter(Boolean);if(v.length)h.price=Math.round(Math.min(...v)/1e4)*1e4;
+function applyRates(){if(!GIA)return;H.forEach(h=>{h.rooms.forEach((r,i)=>{const g=gRate(h.id,i,S.din,S.dout);r.so=false;r.ms=0;r.alt=null;if(g){r.p=Math.round(g.per/1e4)*1e4;if(!g.ok)r.so=true;else if(g.n<g.ms){r.ms=g.ms;r.alt=fixStay(h.id,i,S.din,S.dout,g.ms)}}else{const f=gFrom(h.id,i);if(f)r.p=Math.round(f/1e4)*1e4}});const v=h.rooms.map((r,i)=>gFrom(h.id,i)).filter(Boolean);if(v.length)h.price=Math.round(Math.min(...v)/1e4)*1e4;
  const el=h.rooms.map((r,i)=>({r,i})).filter(o=>!(h.id==="harmony"&&o.i>=3));h.dated=el.some(o=>gRate(h.id,o.i,S.din,S.dout));
- if(h.dated){const ok=el.filter(o=>!o.r.so&&o.r.p);const fit=ok.filter(o=>!o.r.g||o.r.g>=S.g);const use=fit.length?fit:ok;h.so=!ok.length;h.small=!h.so&&!fit.length;if(use.length)h.price=Math.min(...use.map(o=>o.r.p))}else{h.so=false;h.small=false}})}
+ h.alt=null;if(h.dated){const ok=el.filter(o=>!o.r.so&&!o.r.ms&&o.r.p);const fit=ok.filter(o=>!o.r.g||o.r.g>=S.g);const use=fit.length?fit:ok;
+  if(use.length){h.so=false;h.price=Math.min(...use.map(o=>o.r.p))}else{const al=el.filter(o=>o.r.alt);const af=al.filter(o=>!o.r.g||o.r.g>=S.g);const ua=af.length?af:al;
+   if(ua.length){ua.sort((x,y)=>x.r.alt.per-y.r.alt.per);h.alt=ua[0].r.alt;h.so=false;h.price=h.alt.per}else h.so=true}}else{h.so=false}})}
+const sdm=x=>{const d=pd(x);return d.getDate()+"/"+(d.getMonth()+1)};
+function fixStay(hid,ri,a,b,ms){const add=(x,k)=>{const d=pd(x);d.setDate(d.getDate()+k);return iso(d)};const tries=[[a,add(a,ms)],[add(b,-ms),b]];
+ for(const[x,y]of tries){if(x<iso(new Date()))continue;const g=gRate(hid,ri,x,y);if(g&&g.ok&&g.n>=g.ms)return{a:x,b:y,n:g.n,per:Math.round(g.per/1e4)*1e4,ms}}return null}
 function gUpd(){if(!GIA)return"";const d=new Date(GIA.u);return({vi:"Giá thật, cập nhật ",en:"Live price, updated ",zh:"实时价格，更新于 "})[lang]+d.toLocaleString(lang==="zh"?"zh-CN":lang==="en"?"en-GB":"vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}
 fetch("gia.php?v="+Date.now()).then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch("data/gia.json?v="+Date.now()).then(r=>r.ok?r.json():null)).then(j=>{if(j&&j.r){GIA=j;applyRates();if(typeof route==="function")route()}}).catch(()=>{});
 const RK={
@@ -705,22 +713,24 @@ function home(){
 function filtered(){
   let l=H.filter(h=>h.price>=F.min&&h.price<=F.max&&(!F.type.size||F.type.has(h.type))&&(!F.trip.size||h.trip.some(x=>F.trip.has(x)))&&(!F.area.size||F.area.has(h.ak)));
   if(F.sort==="lo")l.sort((a,b)=>a.price-b.price);else if(F.sort==="hi")l.sort((a,b)=>b.price-a.price);else l.sort((a,b)=>(b.pop||0)-(a.pop||0));
-  l.sort((a,b)=>(a.so?1:0)-(b.so?1:0));
+  l.sort((a,b)=>(a.so?2:a.alt?1:0)-(b.so?2:b.alt?1:0));
   return l}
 function cardHtml(h){const am=h.am[lang];
   return `<article class="rc${h.so?" sold":""}" data-h="${h.id}"><div class="im"><div class="flags">${h.pop?`<span>${t("pop")}</span>`:""}</div>${pi(P(h.id,1,1),h.name)}</div>
   <div class="b"><div class="atag"><span>${R("A")[h.ak]}</span><span>${R("Y")[h.type]}</span></div><h3>${h.name}</h3><div class="addr">${h.addr}</div>
   <div class="fit"><b>${R("fit")}</b>${h.trip.map(x=>`<em>✓ ${R("T")[x]}</em>`).join("")}</div>
   <div class="ams">${am.slice(0,2).map(a=>`<span>${a}</span>`).join("")}<span>+${am.length-2}</span></div><p class="ds">${h.d[lang]}</p></div>
-  <div class="pc">${pcHtml(h)}<a class="btn${h.so?" ghost":""}" href="#h-${h.id}" style="text-decoration:none">${h.so?({vi:"Xem nhà",en:"View home",zh:"查看房源"})[lang]:t("pick")}</a></div>${h.id==="harmony"&&h.dated?rtRows(h):""}</article>`}
-const DTX={vi:{for:"Giá ngày bạn chọn",n:n=>n+" đêm",tot:"tổng",so:"Hết phòng ngày này",try:"Thử đổi ngày khác",small:"Ít chỗ cho "+"{g}"+" khách",pick:"Chọn",fit:g=>"Tối đa "+g+" khách",ms:m=>"Tối thiểu "+m+" đêm",hd:"Các hạng phòng"},
- en:{for:"Price for your dates",n:n=>n+(n>1?" nights":" night"),tot:"total",so:"Sold out for these dates",try:"Try other dates",pick:"Choose",fit:g=>"Up to "+g+" guests",ms:m=>"Min. "+m+" nights",hd:"Room types"},
- zh:{for:"所选日期价格",n:n=>n+" 晚",tot:"共",so:"所选日期已满房",try:"请尝试其他日期",pick:"选择",fit:g=>"最多 "+g+" 人",ms:m=>"最少 "+m+" 晚",hd:"房型"}};
+  <div class="pc">${pcHtml(h)}${h.alt?`<button class="btn" data-alt="${h.alt.a}|${h.alt.b}">${DTX[lang].pickN(h.alt.ms)}</button>`:""}<a class="btn${h.so?" ghost":""}" href="#h-${h.id}" style="text-decoration:none${h.alt?";display:none":""}">${h.so?({vi:"Xem nhà",en:"View home",zh:"查看房源"})[lang]:t("pick")}</a></div>${h.id==="harmony"&&h.dated?rtRows(h):""}</article>`}
+const DTX={vi:{for:"Giá ngày bạn chọn",n:n=>n+" đêm",tot:"tổng",so:"Hết phòng ngày này",try:"Thử đổi ngày khác",small:"Ít chỗ cho "+"{g}"+" khách",pick:"Chọn",fit:g=>"Tối đa "+g+" khách",ms:m=>"Tối thiểu "+m+" đêm",hd:"Các hạng phòng",need:m=>"Ngày này yêu cầu tối thiểu "+m+" đêm",sug:"Gợi ý",pickN:m=>"Chọn "+m+" đêm"},
+ en:{for:"Price for your dates",n:n=>n+(n>1?" nights":" night"),tot:"total",so:"Sold out for these dates",try:"Try other dates",pick:"Choose",fit:g=>"Up to "+g+" guests",ms:m=>"Min. "+m+" nights",hd:"Room types",need:m=>"Minimum "+m+" nights for these dates",sug:"Suggested",pickN:m=>"Book "+m+" nights"},
+ zh:{for:"所选日期价格",n:n=>n+" 晚",tot:"共",so:"所选日期已满房",try:"请尝试其他日期",pick:"选择",fit:g=>"最多 "+g+" 人",ms:m=>"最少 "+m+" 晚",hd:"房型",need:m=>"所选日期最少入住 "+m+" 晚",sug:"建议",pickN:m=>"选择 "+m+" 晚"}};
 function pcHtml(h){const d=DTX[lang];if(!h.dated)return `<div><small>${t("from")}</small><br><strong>${fmt(h.price)}</strong><br><small>${t("night")} · ${GIA?gUpd():t("tax")}</small></div>`;
  if(h.so)return `<div class="sox"><b>${d.so}</b><small>${d.try}</small></div>`;
+ if(h.alt){const A=h.alt;return `<div class="altx"><span class="nd">${d.need(A.ms)}</span><strong>${fmt(A.per)}</strong><small>${t("night")}</small><small class="nw">${d.sug}: ${sdm(A.a)} → ${sdm(A.b)}</small><small class="nw">${d.n(A.n)} · ${d.tot} <b style="color:var(--ink)">${fmt(A.per*A.n)} đ</b></small></div>`;}
  const n=nights();return `<div><small>${h.id==="harmony"?t("from")+" · ":""}${d.for}</small><br><strong>${fmt(h.price)}</strong><br><small>${t("night")}</small><br><small>${d.n(n)} · ${d.tot} <b style="color:var(--ink)">${fmt(h.price*n)} đ</b></small><br><small style="font-size:11px">${GIA?gUpd():""}</small></div>`}
 function rtRows(h){const d=DTX[lang],n=nights(),pn=({vi:"/đêm",en:"/night",zh:"/晚"})[lang];return `<div class="rtl"><div class="rth">${d.hd} · ${fmtS(S.din)} → ${fmtS(S.dout)} · ${t("guests")(S.g)}</div>${h.rooms.map((r,i)=>({r,i})).filter(o=>o.i<3).map(({r,i})=>{const sm=r.g&&r.g<S.g;const off=r.so||sm;
  const meta=[r.m?r.m+" m²":"",d.fit(r.g)].filter(Boolean).join(" · ")+(r.ms&&!r.so?` · <span class="w">${d.ms(r.ms)}</span>`:"");
+ if(r.alt&&!sm){const A=r.alt;return `<div class="rtr"><span class="rn"><b>${r.n[lang]}</b><small>${[r.m?r.m+" m²":"",d.fit(r.g)].filter(Boolean).join(" · ")} · <span class="w">${d.ms(A.ms)}</span></small></span><span class="rp"><b>${fmt(A.per)} đ<i>${pn}</i></b><small>${sdm(A.a)} → ${sdm(A.b)} · ${d.n(A.n)} · ${fmt(A.per*A.n)} đ</small></span><button class="rb" data-alt="${A.a}|${A.b}">${d.pickN(A.ms)}</button></div>`}
  return `<a class="rtr${off?" off":""}" href="#h-${h.id}" data-go="${i}"><span class="rn"><b>${r.n[lang]}</b><small>${meta}</small></span><span class="rp">${r.so?`<em>${d.so}</em>`:`<b>${fmt(r.p)} đ<i>${pn}</i></b>${n>1?`<small>${d.n(n)} · ${fmt(r.p*n)} đ</small>`:""}`}</span><span class="rb">${r.so?"":d.pick+" ›"}</span></a>`}).join("")}</div>`}
 function sideHtml2(){
   const grp=(key,obj,set,name)=>`<div class="fbox"><h4>${R(key)}</h4>${Object.entries(obj).map(([k,v])=>`<label class="ck"><input type="checkbox" data-fk="${name}" value="${k}" ${set.has(k)?"checked":""}>${v}</label>`).join("")}</div>`;
@@ -1012,6 +1022,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#calX")||e.target.clo
     const rmth=e.target.closest("[data-rmk]");if(rmth){RM.k=+rmth.dataset.rmk;rmShow();return}
     const rmgo=e.target.closest("[data-rmgo]");if(rmgo){const i=+rmgo.dataset.rmgo;closeRoom();const p=$("#rt"+i),b=document.querySelector(`[data-rt="${i}"]`);if(p&&!p.classList.contains("on")&&b)b.click();setTimeout(()=>(p||b).scrollIntoView({behavior:"smooth",block:"center"}),50);return}
     const rt=e.target.closest("[data-rt]");if(rt){const p=$("#rt"+rt.dataset.rt);p.classList.toggle("on");rt.textContent=p.classList.contains("on")?t("hide"):t("see");return}
+  const alt=e.target.closest("[data-alt]");if(alt){e.preventDefault();const[x,y]=alt.dataset.alt.split("|");S.din=x;S.dout=y;paintDates();runSearch();return}
   const gq=e.target.closest("[data-go]");if(gq){window._goRoom=+gq.dataset.go}
   const rm=e.target.closest("[data-room]");if(rm){e.preventDefault();S.room=+rm.dataset.room;S.rate=rm.dataset.rate;if(location.hash.startsWith("#h-"))S.house=location.hash.slice(3);openRq();return}
   const tb=e.target.closest("[data-s]");if(tb){e.preventDefault();spyLock=Date.now()+900;document.querySelectorAll(".tabs a").forEach(a=>a.classList.toggle("on",a===tb));document.getElementById(tb.dataset.s).scrollIntoView({behavior:"smooth"});return}
