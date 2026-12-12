@@ -1101,7 +1101,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#calX")||e.target.clo
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){calClose();sheetClose();$("#pop").classList.remove("on")}});
 document.addEventListener("change",e=>{if(e.target.name==="pm"){pm=e.target.value;step2();return}
   if(e.target.classList.contains("gsel")){S.g=+e.target.value;document.querySelectorAll(".gsel").forEach(x=>x.value=S.g);return}
-  if(e.target.id==="sort"){F.sort=e.target.value;listOnly();return}
+  if(e.target.id==="sort"){F.sort=e.target.value;sortFx();return}
   const fk=e.target.dataset.fk;if(fk){const set=F[fk];e.target.checked?set.add(e.target.value):set.delete(e.target.value);setPick();listOnly()}});
 document.addEventListener("input",e=>{if(e.target.id==="rmin"||e.target.id==="rmax"){let a=+$("#rmin").value,b=+$("#rmax").value;if(a>b-100000){if(e.target.id==="rmin")a=b-100000;else b=a+100000;$("#rmin").value=a;$("#rmax").value=b}F.min=a;F.max=b;paintRange();listOnly()}});
 document.addEventListener("mouseover",e=>{const c=e.target.closest(".rc");if(c&&mapMode)document.querySelectorAll(".pin").forEach(p=>p.classList.toggle("hl",p.dataset.pin===c.dataset.h||p.dataset.pin===selH))});
@@ -1126,6 +1126,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="f1")return;e.preventDef
 $("#sbar").addEventListener("submit",e=>{e.preventDefault();S.g=+$("#gst").value;if(S.where){location.hash="#h-"+S.where;return}if(location.hash==="#search")runSearch(e.target);else{location.hash="#search";setTimeout(()=>runSearch(),0)}});
 $("#sbar2").addEventListener("submit",e=>{e.preventDefault();S.g=+$("#gst2").value;if(S.where){location.hash="#h-"+S.where}else runSearch(e.target)});
 const LDT={vi:"Đang cập nhật giá và phòng trống…",en:"Updating prices and availability…",zh:"正在更新价格和空房…"};
+function sortFx(){const res=$("#res");if(!res){listOnly();return}res.classList.add("dim");setTimeout(()=>{listOnly();res.classList.remove("dim");res.classList.remove("flash");void res.offsetWidth;res.classList.add("flash");const y=res.getBoundingClientRect().top+scrollY-(innerWidth<820?20:150);if(Math.abs(scrollY-y)>40)window.scrollTo({top:Math.max(0,y),behavior:"smooth"})},350)}
 function runSearch(form){applyRates();const res=$("#res");if(!res)return;const box=res.parentNode;let ov=$("#ldg");if(!ov){ov=document.createElement("div");ov.id="ldg";document.body.appendChild(ov)}
  ov.innerHTML=`<div class="ldc"><span class="spn"></span><b>${LDT[lang]}</b><small>${fmtS(S.din)} → ${fmtS(S.dout)} · ${t("guests")(S.g)}</small></div>`;ov.classList.add("on");res.classList.add("dim");
  const bt=form&&form.querySelector("button.btn");if(bt){bt.classList.add("busy");bt.disabled=true}
