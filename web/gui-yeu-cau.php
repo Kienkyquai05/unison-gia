@@ -11,7 +11,29 @@ if (!is_array($in)) { http_response_code(400); echo '{"ok":false}'; exit; }
 if (!empty($in['web'])) { echo '{"ok":true}'; exit; } // bẫy máy spam
 $cut = function ($v, $n) { $v = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)$v)); return mb_substr($v, 0, $n); };
 $nm = $cut($in['nm'] ?? '', 80); $ct = $cut($in['ct'] ?? '', 120); $nt = $cut($in['nt'] ?? '', 300);
-if ($nm === '' || mb_strlen($ct) < 4) { http_response_code(400); echo '{"ok":false}'; exit; }
+$bad = function ($e) { echo json_encode(['ok' => false, 'e' => $e]); exit; };
+// --- kiểm tra tên ---
+$nm = preg_replace('/\s+/u', ' ', $nm);
+if (mb_strlen($nm) < 2 || preg_match('/^\d+$/', $nm) || !preg_match('/\p{L}.*\p{L}|\p{Han}/u', $nm)) $bad('nm');
+// --- kiểm tra liên hệ theo kênh khách chọn ---
+$kd = $in['kd'] ?? '';
+$KN = ['wa' => 'WhatsApp', 'za' => 'Zalo', 'wc' => 'WeChat', 'em' => 'Email'];
+if (!isset($KN[$kd])) $bad('ct');
+if ($kd === 'em') {
+  if (!filter_var($ct, FILTER_VALIDATE_EMAIL) || !preg_match('/\.[a-z]{2,}$/i', $ct)) $bad('em');
+} elseif ($kd === 'wc') {
+  if (!preg_match('/^[a-zA-Z][-_a-zA-Z0-9]{5,19}$/', $ct) && !preg_match('/^\+\d{7,15}$/', $ct)) $bad('wc');
+} else {
+  if (!preg_match('/^\+\d{7,15}$/', $ct) || preg_match('/^\+?(\d)\1+$/', $ct)) $bad('ph');
+}
+// gửi quá nhanh sau khi mở bảng (dưới 2,5 giây) = máy tự động → bỏ qua, không báo lỗi
+if (isset($in['t']) && (int)$in['t'] < 2500) { echo '{"ok":true}'; exit; }
+// --- dấu hiệu đáng ngờ (vẫn nhận, chỉ đánh dấu) ---
+$warn = [];
+$dg = preg_replace('/\D+/', '', $ct);
+if ($dg !== '' && (preg_match('/(\d)\1{5,}/', $dg) || strpos('0123456789012345', substr($dg, -7)) !== false || strpos('9876543210987654', substr($dg, -7)) !== false)) $warn[] = 'số có dãy lặp/liên tiếp';
+if ($kd === 'em' && preg_match('/@(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|trashmail|sharklasers|getnada|dispostable|maildrop|fakeinbox|throwawaymail|example)\./i', $ct)) $warn[] = 'email tạm thời/giả';
+if (preg_match('/^(test|asdf|qwe|abc|aaa|xxx|zzz|na|no|none|hello|hi)\b/i', $nm) || preg_match('/^(.)\1+$/u', $nm)) $warn[] = 'tên giống điền thử';
 // giới hạn 6 yêu cầu / giờ / địa chỉ mạng
 $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 $rl = $PRIV . '/rl.json'; $now = time();
@@ -25,16 +47,15 @@ $lang = $L[$in['lang'] ?? ''] ?? ($in['lang'] ?? '?');
 $f = fn($x) => number_format((float)$x, 0, ',', '.');
 $d = function ($s) { $t = strtotime($s); return $t ? date('d/m/Y', $t) : $s; };
 date_default_timezone_set('Asia/Ho_Chi_Minh');
-$digits = preg_replace('/\D+/', '', $ct);
 $quick = '';
-if (filter_var($ct, FILTER_VALIDATE_EMAIL)) $quick = "\n✉️ Gửi email: mailto:" . $ct;
-elseif (strlen($digits) >= 8 && strlen($digits) <= 15 && preg_match('/^[\d\s\+\-\(\)\.]+$/', $ct)) {
-  $w = (substr($digits, 0, 1) === '0') ? '84' . substr($digits, 1) : $digits;
-  $quick = "\n💬 Mở WhatsApp: https://wa.me/" . $w;
-}
+if ($kd === 'em') $quick = "\n✉️ Gửi email: mailto:" . $ct;
+elseif ($kd === 'wa') $quick = "\n💬 Mở WhatsApp: https://wa.me/" . $dg;
+elseif ($kd === 'za') $quick = (substr($dg, 0, 2) === '84') ? "\n💬 Mở Zalo: https://zalo.me/0" . substr($dg, 2) : "\n💬 Zalo: tìm số +$dg trong Zalo";
+elseif ($kd === 'wc') $quick = "\n💬 WeChat: tìm \"$ct\" trong ô tìm kiếm WeChat → Thêm bạn";
 $txt = "🛎 YÊU CẦU ĐẶT PHÒNG MỚI (web)\n"
   . "👤 Khách: $nm\n"
-  . "📞 Liên hệ: $ct$quick\n"
+  . ($warn ? "⚠️ CÓ THỂ KHÔNG THẬT: " . implode(', ', $warn) . "\n" : '')
+  . "📞 Liên hệ qua " . $KN[$kd] . ": $ct$quick\n"
   . "🌐 Ngôn ngữ web: $lang\n"
   . "🏠 " . $cut($in['h'] ?? '', 80) . " – " . $cut($in['r'] ?? '', 60) . "\n"
   . "📅 " . $d($in['din'] ?? '') . " → " . $d($in['dout'] ?? '') . " (" . (int)($in['n'] ?? 0) . " đêm) · " . (int)($in['g'] ?? 0) . " khách\n"
