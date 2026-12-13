@@ -95,6 +95,28 @@ html[lang^=zh] p,html[lang^=zh] .ds{letter-spacing:.02em}
 html .hcard h3,html .dgrid h1,html .rc h3{font-family:Montserrat,"PingFang SC","Microsoft YaHei",sans-serif!important;font-weight:500!important;letter-spacing:.01em!important;line-height:1.3!important}
 html .hcard h3{font-size:20px!important}
 html .dgrid h1{font-size:clamp(28px,3.2vw,38px)!important}
+
+/* 13/12: bảng Yêu cầu đặt phòng mới */
+#rqm .bx{padding:20px 18px 16px}
+#rqm h3{font-size:21px;margin:0 0 10px;padding-right:30px}
+#rqm .sum{margin-bottom:8px;font-size:13.5px}#rqm .sum .pm{margin-top:6px;color:#8a5a1c;font-size:12.5px}
+#rqm .fast{font-size:12.5px;color:#2f6b45;margin:0 0 10px}
+#rqm .rqf{display:grid;gap:8px;border:1.5px solid var(--br);border-radius:14px;padding:12px;background:#fffaf4}
+#rqm .rqf b{font-weight:600;font-size:14.5px}
+#rqm .rqf input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+#rqm .rqf input:focus{outline:2px solid var(--br);border-color:transparent}
+#rqm .rqf .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#rqm .rqf .btn{width:100%;justify-content:center;padding:11px}
+#rqm .rqf small{font-size:11.5px;color:var(--mute)}
+#rqm .msg{margin:0;font-size:13.5px}#rqm .msg.err{color:#a3472a}#rqm .msg.okk{color:#1f5c37;font-size:14.5px;line-height:1.55}
+#rqm .orl{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px;margin:14px 0 10px}#rqm .orl::before,#rqm .orl::after{content:"";flex:1;height:1px;background:var(--line)}
+#rqm .ch{gap:8px}#rqm .ch a,#rqm .ch button{padding:10px 12px}
+#rqm .wcq{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px}
+#rqm .wcq img{width:132px;height:132px;flex:none}#rqm .wcq b{display:flex;align-items:center;gap:8px;font-weight:600}#rqm .wcq i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px}
+#rqm .wcq small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}#rqm .wcq .lnk{display:inline!important;border:0!important;background:none!important;color:var(--br)!important;text-decoration:underline;cursor:pointer;font:inherit;font-size:12.5px!important;padding:0 0 0 6px!important}
+#rqm details.more{margin-top:10px}#rqm details.more summary{cursor:pointer;color:var(--br);font-size:14px;padding:6px 0;list-style:none}#rqm details.more summary::before{content:"＋ "}#rqm details.more[open] summary::before{content:"－ "}
+#rqm details.more .ch{margin-top:6px}
+#rqm .fine{font-size:11.5px;margin-top:10px}
 </style>
 <style>
 /* VOICE quiet luxury, warm, hospitable — like a boutique hotel lobby
@@ -592,13 +614,13 @@ body.calopen .sb2{z-index:88}
 </style>
 <footer id="contact"><div class="wrap">
   <div><img src="logo-white.png?v=2" width="520" height="423" alt="Unison Residences"><p style="margin-top:14px" data-t="ftP">Căn hộ dịch vụ và nhà nguyên căn tại phố cổ Hà Nội.</p></div>
-  <div><h4 data-t="ftC">Liên hệ đặt phòng</h4><p>Hotline/Zalo: <a href="tel:+84938936253" style="color:inherit">0938 936 253</a></p><p>WhatsApp: <a href="https://wa.me/84938936253" target="_blank" rel="noopener" style="color:inherit">+84 938 936 253</a></p><p>WeChat ID: Minhtran301</p><p>Telegram: <a href="https://t.me/kienkyquai05" target="_blank" rel="noopener" style="color:inherit">@kienkyquai05</a></p><p>Email: <a href="mailto:unisonhospitality2026@gmail.com" style="color:inherit">unisonhospitality2026@gmail.com</a></p></div>
+  <div><h4 data-t="ftC">Liên hệ đặt phòng</h4><p>Hotline/Zalo: <a href="tel:+84938936253" style="color:inherit">+84 938 936 253</a></p><p>WhatsApp: <a href="https://wa.me/84938936253" target="_blank" rel="noopener" style="color:inherit">+84 938 936 253</a></p><p>WeChat ID: Minhtran301</p><p>Telegram: <a href="https://t.me/kienkyquai05" target="_blank" rel="noopener" style="color:inherit">@kienkyquai05</a></p><p>Email: <a href="mailto:unisonhospitality2026@gmail.com" style="color:inherit">unisonhospitality2026@gmail.com</a></p></div>
   <div><h4 data-t="ftA">Trụ sở & lễ tân</h4><p>140 Phó Đức Chính, Hà Nội</p><p data-t="ftH">Lễ tân ban ngày · quản lý trực đêm</p><p data-t="ftL">Gửi hành lý miễn phí sau trả phòng</p></div>
   <div class="legal">© 2026 Unison Residences · <span data-t="ftLegal">Công ty TNHH Unison Hospitality · MST 0111422342 · 140 Phó Đức Chính, Phường Ba Đình, TP Hà Nội</span></div>
 </div></footer>
 
 <button class="fab" id="fab" aria-label="Chat"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg></button>
-<div class="pop" id="pop"><b style="display:block;margin-bottom:6px" data-t="chatT">Nhắn tin cho Unison</b><a href="https://zalo.me/0938936253" target="_blank" rel="noopener">Zalo<span>0938 936 253</span></a><a href="https://wa.me/84938936253" target="_blank" rel="noopener">WhatsApp<span>+84 938 936 253</span></a><a href="https://t.me/kienkyquai05" target="_blank" rel="noopener">Telegram<span>@kienkyquai05</span></a><a href="#" data-rqwcpop>WeChat<span>Minhtran301</span></a><a href="tel:+84938936253">Hotline<span>0938 936 253</span></a></div>
+<div class="pop" id="pop"><b style="display:block;margin-bottom:6px" data-t="chatT">Nhắn tin cho Unison</b><a href="https://zalo.me/0938936253" target="_blank" rel="noopener">Zalo<span>+84 938 936 253</span></a><a href="https://wa.me/84938936253" target="_blank" rel="noopener">WhatsApp<span>+84 938 936 253</span></a><a href="https://t.me/kienkyquai05" target="_blank" rel="noopener">Telegram<span>@kienkyquai05</span></a><a href="#" data-rqwcpop>WeChat<span>Minhtran301</span></a><a href="tel:+84938936253">Hotline<span>+84 938 936 253</span></a></div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in"><div style="display:flex;justify-content:space-between;align-items:center"><h3 data-t="sWhere">Chọn nơi ở</h3><button class="chip" id="sClose" aria-label="Close">✕</button></div><div id="opts"></div></div></div>
 
@@ -923,6 +945,9 @@ const prmBox=(big)=>{const q=PRM[lang];return big?`<div style="background:#FAEED
 const RQ={vi:{t:"Gửi yêu cầu đặt phòng",p:"Chọn cách liên hệ, Unison sẽ xác nhận phòng và gửi hướng dẫn thanh toán ngay.",wa:"Nhắn qua WhatsApp",waS:"Nội dung đặt phòng đã điền sẵn",za:"Nhắn qua Zalo",zaS:"Nội dung sẽ được sao chép, bạn chỉ cần dán",call:"Gọi điện",cp:"Sao chép nội dung đặt phòng",cpS:"Để gửi qua email hoặc app khác",wc:"Nhắn qua WeChat",wcS:"Quét mã QR hoặc thêm ID: Minhtran301",wcP:"Mở WeChat → Quét mã QR này, hoặc tìm ID Minhtran301. Nội dung đặt phòng đã được sao chép, gửi kèm sau khi kết bạn.",tg:"Nhắn qua Telegram",tgS:"@kienkyquai05 · nội dung sẽ được sao chép",copied:"Đã sao chép nội dung – dán vào khung chat để gửi.",fine:"Gửi yêu cầu chưa phải thanh toán. Giờ hỗ trợ 8:00–22:00.",msg:(h,r,a,b,n,g,tot,per)=>`Chào Unison, tôi muốn đặt phòng:\n• ${h} – ${r}\n• Nhận phòng: ${a}\n• Trả phòng: ${b} (${n} đêm)\n• Số khách: ${g}\n• Giá trên web: ${tot} đ (${per} đ/đêm)\nTên tôi là: `},
 en:{t:"Send a booking request",p:"Choose how to reach us — Unison will confirm availability and send payment details right away.",wa:"Message on WhatsApp",waS:"Booking details pre-filled",za:"Message on Zalo",zaS:"Details are copied — just paste",call:"Call us",cp:"Copy booking details",cpS:"To send by email or another app",wc:"Message on WeChat",wcS:"Scan the QR or add ID: Minhtran301",wcP:"Open WeChat → Scan this QR code, or search ID Minhtran301. Your booking details are copied — paste them after adding us.",tg:"Message on Telegram",tgS:"@kienkyquai05 · details will be copied",copied:"Copied — paste it into the chat to send.",fine:"Sending a request is not a payment. Support hours 8am–10pm.",msg:(h,r,a,b,n,g,tot,per)=>`Hello Unison, I'd like to book:\n• ${h} – ${r}\n• Check-in: ${a}\n• Check-out: ${b} (${n} nights)\n• Guests: ${g}\n• Website price: ${tot} VND (${per} VND/night)\nMy name is: `},
 zh:{t:"发送预订请求",p:"选择联系方式，Unison 会立即确认房态并发送付款方式。",wa:"通过 WhatsApp 发消息",waS:"已自动填写预订信息",za:"通过 Zalo 发消息",za_:"",zaS:"预订信息已复制，粘贴即可",call:"打电话",cp:"复制预订信息",cpS:"可发送至邮件或其他应用",wc:"微信联系",wcS:"扫码或添加微信号：Minhtran301",wcP:"打开微信 → 扫一扫此二维码，或搜索微信号 Minhtran301。预订信息已复制，添加好友后粘贴发送即可。",tg:"通过 Telegram 发消息",tgS:"@kienkyquai05 · 预订信息将被复制",copied:"已复制，请粘贴到聊天框发送。",fine:"发送请求不等于付款。客服时间 8:00–22:00。",msg:(h,r,a,b,n,g,tot,per)=>`您好 Unison，我想预订：\n• ${h} – ${r}\n• 入住：${a}\n• 退房：${b}（${n} 晚）\n• 人数：${g}\n• 网站价格：${tot} 越南盾（每晚 ${per} 越南盾）\n我的名字：`}};
+const RF={vi:{fT:"Gửi yêu cầu ngay – không cần mở app",nm:"Tên của bạn",ct:"Email, WhatsApp, WeChat ID hoặc số điện thoại",nt:"Ghi chú (không bắt buộc)",send:"Gửi yêu cầu",sending:"Đang gửi…",ok:c=>`✅ Đã gửi yêu cầu! Unison sẽ liên hệ bạn qua <b>${c}</b> trong ít phút (8:00–22:00 giờ Việt Nam).`,err:"Chưa gửi được. Bạn thử lại, hoặc nhắn trực tiếp bên dưới.",need:"Vui lòng nhập tên và cách liên hệ.",or:"Hoặc nhắn trực tiếp",more:"Cách khác",fast:"⚡ Thường trả lời trong vài phút · 8:00–22:00 (giờ Việt Nam)",priv:"Thông tin chỉ dùng để trả lời yêu cầu đặt phòng này.",cpOnly:"Sao chép nội dung đặt phòng"},
+en:{fT:"Send your request here – no app needed",nm:"Your name",ct:"Email, WhatsApp, WeChat ID or phone",nt:"Note (optional)",send:"Send request",sending:"Sending…",ok:c=>`✅ Request sent! Unison will contact you via <b>${c}</b> within minutes (8am–10pm Vietnam time).`,err:"Couldn't send. Please try again, or message us directly below.",need:"Please enter your name and how to reach you.",or:"Or message us directly",more:"Other ways",fast:"⚡ We usually reply within minutes · 8am–10pm (Vietnam time)",priv:"Your details are only used to reply to this booking request.",cpOnly:"Copy booking details"},
+zh:{fT:"在此直接发送请求 – 无需打开应用",nm:"您的姓名",ct:"邮箱、微信号、WhatsApp 或电话",nt:"备注（选填）",send:"发送请求",sending:"正在发送…",ok:c=>`✅ 请求已发送！Unison 将在几分钟内通过 <b>${c}</b> 联系您（越南时间 8:00–22:00）。`,err:"发送失败，请重试，或在下方直接联系我们。",need:"请填写姓名和联系方式。",or:"或直接联系我们",more:"其他方式",fast:"⚡ 通常几分钟内回复 · 越南时间 8:00–22:00",priv:"您的信息仅用于回复本次预订请求。",cpOnly:"复制预订信息"}};
 function rqText(){const{h,r,per,n,tot}=bk();return RQ[lang].msg(h.name,r.n[lang],fmtD(S.din),fmtD(S.dout),n,S.g,fmt(tot),fmt(per)).replace(/\n([^\n]*)$/,"\n"+PRM[lang].m+"\n$1")}
 function rqCopy(){const t=rqText();try{navigator.clipboard.writeText(t)}catch(e){}const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();$("#rqOk").textContent=RQ[lang].copied}
 const TS={vi:a=>`✅ Đã sao chép nội dung đặt phòng.<br>Khi ${a} mở ra: <b>nhấn giữ ô chat → Dán → Gửi</b>.`,en:a=>`✅ Booking details copied.<br>When ${a} opens: <b>press and hold the message box → Paste → Send</b>.`,zh:a=>`✅ 预订内容已复制。<br>打开${a}后：<b>长按输入框 → 粘贴 → 发送</b>。`};
@@ -933,18 +958,33 @@ en:{save:"Save QR code",id:"Copy ID",open:"Open WeChat",cp:"Copy booking details
 zh:{save:"保存二维码",id:"复制微信号",open:"打开微信",cp:"复制预订内容",s:["点击“保存二维码”，打开微信 → 扫一扫 → 右上角从相册选择二维码。","或复制微信号 Minhtran301 → 在微信搜索栏粘贴 → 添加好友。","添加好友后，粘贴预订内容并发送。"],idOk:"✅ 已复制微信号 Minhtran301，请在微信搜索栏粘贴。"}};
 const MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 function wxBox(withCp){const w=WX[lang],b="display:inline-block;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:4px;background:#fff;font:inherit;font-size:14px;color:var(--ink);text-decoration:none;cursor:pointer";return `<div style="margin:10px 0 4px">${MOB?`<a href="img/wechat-qr.webp" download="Unison-WeChat-QR.webp" style="${b}">⬇ ${w.save}</a>`:""}<button type="button" data-wxid style="${b}">⧉ ${w.id}</button>${MOB?`<a href="weixin://" style="${b}">↗ ${w.open}</a>`:""}${withCp?`<button type="button" data-rqcp style="${b}">⧉ ${w.cp}</button>`:""}</div><ol style="text-align:left;font-size:13px;color:var(--mute);margin:8px 0 0;padding-left:20px;line-height:1.55">${w.s.map(x=>`<li>${x}</li>`).join("")}</ol>`}
-function openRq(){const q=RQ[lang],{h,r,per,n,tot}=bk();let m=$("#rqm");if(!m){m=document.createElement("div");m.id="rqm";document.body.appendChild(m)}
- m.innerHTML=`<div class="bx" role="dialog" aria-modal="true"><button class="x" data-rqx aria-label="Close">✕</button><h3>${q.t}</h3><p class="sm">${q.p}</p>${prmBox(1)}
- <div class="sum"><b>${h.name}</b><br>${r.n[lang]}<br>${fmtS(S.din)} → ${fmtS(S.dout)} · ${t("nights")(n)} · ${t("guests")(S.g)}<br><b>${fmt(tot)} ${t("night").split("/")[0].trim()}</b> <span style="color:var(--mute)">(${fmt(per)} ${t("night")})</span></div>
- <div class="ch"><a href="https://wa.me/84938936253?text=${encodeURIComponent(rqText())}" target="_blank" rel="noopener"><i style="background:#25D366">WA</i><span>${q.wa}<small>${q.waS}</small></span></a>
- <a href="https://zalo.me/0938936253" target="_blank" rel="noopener" data-rqcp><i style="background:#0068FF">Zalo</i><span>${q.za}<small>${q.zaS}</small></span></a>
- <button type="button" data-rqwc data-rqcp><i style="background:#07C160">微信</i><span>${q.wc}<small>${q.wcS}</small></span></button>
- <div id="rqWc" style="display:none;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px"><img src="img/wechat-qr.webp" alt="WeChat QR" style="width:200px;height:200px">${wxBox(1)}</div>
- <a href="https://t.me/kienkyquai05" target="_blank" rel="noopener" data-rqcp><i style="background:#229ED9">TG</i><span>${q.tg}<small>${q.tgS}</small></span></a>
- <a href="tel:+84938936253"><i style="background:#9a6b45">☎</i><span>${q.call}<small>0938 936 253</small></span></a>
- <button type="button" data-rqcp><i style="background:#6b6b6b">⧉</i><span>${q.cp}<small>${q.cpS}</small></span></button></div>
+function openRq(){const q=RQ[lang],f=RF[lang],{h,r,per,n,tot}=bk();let m=$("#rqm");if(!m){m=document.createElement("div");m.id="rqm";document.body.appendChild(m)}
+ const wa=`<a href="https://wa.me/84938936253?text=${encodeURIComponent(rqText())}" target="_blank" rel="noopener" data-chn="WhatsApp"><i style="background:#25D366">WA</i><span>${q.wa}<small>${q.waS}</small></span></a>`;
+ const za=`<a href="https://zalo.me/0938936253" target="_blank" rel="noopener" data-rqcp data-chn="Zalo"><i style="background:#0068FF">Zalo</i><span>${q.za}<small>${q.zaS}</small></span></a>`;
+ const wcInline=!MOB&&lang==="zh";
+ const wc=wcInline?`<div class="wcq"><img src="img/wechat-qr.webp" alt="WeChat QR" width="132" height="132"><div><b><i style="background:#07C160">微信</i> ${q.wc}</b><small>用手机打开微信 → 扫一扫 → 扫描左侧二维码，添加后直接发消息。</small><small>ID: <b>Minhtran301</b> <button type="button" data-wxid class="lnk">${WX.zh.id}</button></small></div></div>`
+   :`<button type="button" data-rqwc data-rqcp data-chn="WeChat"><i style="background:#07C160">微信</i><span>${q.wc}<small>${q.wcS}</small></span></button><div id="rqWc" style="display:none;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px"><img src="img/wechat-qr.webp" alt="WeChat QR" style="width:200px;height:200px">${wxBox(1)}</div>`;
+ const tg=`<a href="https://t.me/kienkyquai05" target="_blank" rel="noopener" data-rqcp data-chn="Telegram"><i style="background:#229ED9">TG</i><span>${q.tg}<small>${q.tgS}</small></span></a>`;
+ const call=`<a href="tel:+84938936253" data-chn="Gọi điện"><i style="background:#9a6b45">☎</i><span>${q.call}<small>+84 938 936 253</small></span></a>`;
+ const cp=`<button type="button" data-rqcp><i style="background:#6b6b6b">⧉</i><span>${f.cpOnly}<small>${q.cpS}</small></span></button>`;
+ const main=lang==="zh"?[wc,wa]:lang==="vi"?[za,wa]:[wa,wc];
+ const other=lang==="zh"?[tg,call,cp]:lang==="vi"?[wc,tg,call,cp]:[tg,call,cp];
+ m.innerHTML=`<div class="bx" role="dialog" aria-modal="true"><button class="x" data-rqx aria-label="Close">✕</button><h3>${q.t}</h3>
+ <div class="sum"><b>${h.name}</b> · ${r.n[lang]}<br>${fmtS(S.din)} → ${fmtS(S.dout)} · ${t("nights")(n)} · ${t("guests")(S.g)}<br><b>${fmt(tot)} ${t("night").split("/")[0].trim()}</b> <span style="color:var(--mute)">(${fmt(per)} ${t("night")})</span><div class="pm">🎁 ${PRM[lang].c} ${PRM[lang].cs}</div></div>
+ <p class="fast">${f.fast}</p>
+ <form id="rqF" class="rqf" novalidate><b>${f.fT}</b><input name="nm" autocomplete="name" placeholder="${f.nm}" maxlength="80"><input name="ct" autocomplete="email" placeholder="${f.ct}" maxlength="120"><input name="nt" placeholder="${f.nt}" maxlength="300"><input name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><button type="submit" class="btn">${f.send}</button><small>${f.priv}</small><p class="msg" id="rqFm"></p></form>
+ <p class="orl"><span>${f.or}</span></p>
+ <div class="ch">${main.join("")}</div>
+ <details class="more"><summary>${f.more}</summary><div class="ch">${other.join("")}</div></details>
  <p class="ok" id="rqOk"></p><p class="fine">${q.fine}</p></div>`;
  m.classList.add("on");document.body.style.overflow="hidden"}
+document.addEventListener("submit",async e=>{if(e.target.id!=="rqF")return;e.preventDefault();const F=e.target,f=RF[lang],msg=$("#rqFm"),bt=F.querySelector("button");
+ const nm=F.nm.value.trim(),ct=F.ct.value.trim();if(!nm||ct.length<4){msg.className="msg err";msg.textContent=f.need;return}
+ const {h,r,per,n,tot}=bk();bt.disabled=true;bt.textContent=f.sending;msg.textContent="";
+ const body={nm,ct,nt:F.nt.value.trim(),web:F.web.value,lang,h:h.name,hid:h.id,r:r.n.vi,din:S.din,dout:S.dout,n,g:S.g,tot,per,page:location.href};
+ try{const res=await fetch("gui-yeu-cau.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await res.json();if(!j.ok)throw 0;
+  F.innerHTML=`<p class="msg okk">${f.ok(fv(ct))}</p>`;try{(window._paq=window._paq||[]).push(["trackEvent","Đặt phòng","Gửi form yêu cầu",h.id+" – "+r.n.vi])}catch(x){}}
+ catch(x){bt.disabled=false;bt.textContent=f.send;msg.className="msg err";msg.textContent=f.err}});
 function closeRq(){const m=$("#rqm");if(m)m.classList.remove("on");document.body.style.overflow=""}
 document.addEventListener("click",e=>{if(e.target.closest("[data-wxid]")){cpTxt("Minhtran301");toastCp(0,WX[lang].idOk);return}const za=e.target.closest("#rqm a[data-rqcp]");if(za){e.preventDefault();rqCopy();toastCp(/zalo/.test(za.href)?"Zalo":"Telegram");const u=za.href;setTimeout(()=>{const w=window.open(u,"_blank");if(!w)location.href=u},900);return}if(e.target.closest("[data-rqwcpop]")){e.preventDefault();const q=RQ[lang];let m=$("#rqm");if(!m){m=document.createElement("div");m.id="rqm";document.body.appendChild(m)}m.innerHTML=`<div class="bx" style="text-align:center"><button class="x" data-rqx aria-label="Close">✕</button><h3>WeChat</h3><img src="img/wechat-qr.webp" alt="WeChat QR" style="width:240px;height:240px;margin:10px auto"><p style="margin:0"><b>ID: Minhtran301</b></p>${wxBox(0)}</div>`;m.classList.add("on");return}if(e.target.closest("[data-rqwc]")){const w=$("#rqWc");if(w)w.style.display="block"}if(e.target.closest("[data-rqcp]"))rqCopy();if(e.target.closest("[data-rqx]")||e.target.id==="rqm")closeRq()});
 addEventListener("keydown",e=>{if(e.key==="Escape")closeRq()});
