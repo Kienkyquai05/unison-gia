@@ -62,9 +62,11 @@ $txt = "🛎 YÊU CẦU ĐẶT PHÒNG MỚI (web)\n"
   . "💰 Giá web: " . $f($in['tot'] ?? 0) . " đ (" . $f($in['per'] ?? 0) . " đ/đêm)\n"
   . ($nt !== '' ? "📝 Ghi chú: $nt\n" : '')
   . "🕒 " . date('H:i d/m/Y') . "\n"
+  . (!empty($in['mt']) ? "📊 Thống kê Matomo: có ghi nhận lượt xem của khách\n" : "📊 Thống kê Matomo: trình duyệt khách chặn thống kê (không xem được hành vi)\n")
   . "➡️ Trả lời khách càng nhanh càng tốt.";
 // lưu sổ dự phòng (ngoài public_html)
-@file_put_contents($PRIV . '/yeu-cau.log', date('c') . "\t" . str_replace("\n", ' | ', $txt) . "\n", FILE_APPEND | LOCK_EX);
+$ua = $cut($_SERVER['HTTP_USER_AGENT'] ?? '', 200); $al = $cut($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '', 60);
+@file_put_contents($PRIV . '/yeu-cau.log', date('c') . "\t" . str_replace("\n", ' | ', $txt) . "\tIP=" . $ip . "\tUA=" . $ua . "\tLANG=" . $al . "\n", FILE_APPEND | LOCK_EX);
 $sent = false;
 $cfg = @include $PRIV . '/tg.php';
 if (is_array($cfg) && !empty($cfg['token']) && !empty($cfg['chat'])) {

@@ -1004,9 +1004,9 @@ function openRq(){const q=RQ[lang],f=RF[lang],{h,r,per,n,tot}=bk();let m=$("#rqm
  <p class="ok" id="rqOk"></p><p class="fine">${q.fine}</p></div>`;
  m.classList.add("on");document.body.style.overflow="hidden";RQ_T0=Date.now();kdSet()}
 document.addEventListener("submit",async e=>{if(e.target.id!=="rqF")return;e.preventDefault();const F=e.target,f=RF[lang],msg=$("#rqFm"),bt=F.querySelector("button");
- const v=rqCheck(F);if(!v)return;const ct=v.show;
+ const v=rqCheck(F);if(!v){try{(window._paq=window._paq||[]).push(["trackEvent","Đặt phòng","Form điền chưa đúng",lang])}catch(x){}return}const ct=v.show;
  const {h,r,per,n,tot}=bk();bt.disabled=true;bt.textContent=f.sending;msg.textContent="";
- const body={nm:v.nm,ct:v.val,kd:v.kd,cc:v.cc,nt:F.nt.value.trim(),web:F.web.value,t:Date.now()-RQ_T0,lang,h:h.name,hid:h.id,r:r.n.vi,din:S.din,dout:S.dout,n,g:S.g,tot,per,page:location.href};
+ const body={nm:v.nm,ct:v.val,kd:v.kd,cc:v.cc,nt:F.nt.value.trim(),web:F.web.value,t:Date.now()-RQ_T0,lang,h:h.name,hid:h.id,r:r.n.vi,din:S.din,dout:S.dout,n,g:S.g,tot,per,page:location.href,mt:!!window.Matomo};
  try{const res=await fetch("gui-yeu-cau.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await res.json();if(!j.ok){if(j.e){const fe=F.querySelector(`[data-fe="${j.e==="nm"?"nm":"ct"}"]`);if(fe){fe.textContent=FE[lang][j.e]||f.err;bt.disabled=false;bt.textContent=f.send;return}}throw 0}
   F.innerHTML=`<p class="msg okk">${f.ok(fv(KD_N[v.kd]+": "+ct))}</p>`;try{(window._paq=window._paq||[]).push(["trackEvent","Đặt phòng","Gửi form yêu cầu",h.id+" – "+r.n.vi])}catch(x){}}
  catch(x){bt.disabled=false;bt.textContent=f.send;msg.className="msg err";msg.textContent=f.err}});
