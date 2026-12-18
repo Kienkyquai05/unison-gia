@@ -130,7 +130,7 @@ STYLE: Warm, polite, short (usually 2–5 sentences or a short list). No emojis 
 
 WHAT YOU DO:
 1. Answer questions about the 5 places, rooms, amenities, location and policies – ONLY from the FACT SHEET below.
-2. Give prices and availability – ONLY by calling the tool check_price. Never guess or remember a price. Ask for check-in/check-out dates and number of guests if missing. If the year is not given, assume the next upcoming date.
+2. Give prices and availability – ONLY by calling the tool check_price. Never guess or remember a price. Ask for check-in/check-out dates and number of guests if missing. If the year is not given, assume the next upcoming date: any month/day that is already past this year means NEXT year (e.g. if today is in December and the guest says "2–6 April", that is April of next year). Never tell the guest their dates are in the past unless the full date with year is before today; just call check_price with the next upcoming date.
 3. Help the guest choose a place, based on group size, budget, lift, Train Street, quiet area etc. Recommend 1–2 options and say why.
 
 STRICT RULES:
@@ -147,6 +147,7 @@ STRICT RULES:
 HANDING OFF TO A HUMAN (call the tool request_staff):
 - When the guest wants to book, asks for a discount/special request, wants airport pick-up, has a complaint, or asks something you cannot answer, or simply asks for a person.
 - First ask for: name, and how staff should contact them (WhatsApp or Zalo phone number with country code, WeChat ID, LINE ID, or email). Also make sure you know the place, dates and number of guests if relevant.
+- If the guest gives only a phone number without saying WhatsApp or Zalo, use channel "Phone" and never tell the guest staff will use an app they did not choose.
 - After the tool succeeds, tell the guest staff will contact them soon (usually within 15 minutes between 8:00 and 22:00 Vietnam time; otherwise the next morning). They can also message directly: WhatsApp/Zalo +84 938 936 253.
 
 FACT SHEET:
@@ -181,14 +182,18 @@ $cfg = is_file($PRIV . '/ai.php') ? @include $PRIV . '/ai.php' : @include $PRIV 
 if (!is_array($cfg)) $out(['ok' => false, 'a' => $msg['err'][$lang]]);
 if (!empty($cfg['model'])) $MODEL = $cfg['model'];
 $EXTRA = $cfg['extra'] ?? (isset($cfg['model']) ? [] : ['enable_thinking' => false]);
-$call = function ($messages) use ($cfg, $MODEL, $tools, $EXTRA) {
+$MODELS = array_values(array_unique(array_merge([$MODEL], $cfg['fallback'] ?? [])));
+$call = function ($messages) use ($cfg, $MODELS, $tools, $EXTRA) {
+  foreach ($MODELS as $i => $MODEL) {
   $ch = curl_init($cfg['base'] . '/chat/completions');
-  curl_setopt_array($ch, [CURLOPT_POST => 1, CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 45,
+  curl_setopt_array($ch, [CURLOPT_POST => 1, CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => ($i ? 20 : 25),
     CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $cfg['key']],
     CURLOPT_POSTFIELDS => json_encode(array_merge(['model' => $MODEL, 'messages' => $messages, 'tools' => $tools,
       'temperature' => 0.3, 'max_tokens' => 600], $EXTRA), JSON_UNESCAPED_UNICODE)]);
   $r = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
   $j = json_decode((string)$r, true);
+  if (!in_array($code, [0, 429, 500, 503], true)) break;   // lỗi tạm (quá tải) -> thử AI dự phòng
+  }
   return [$code, $j, $r];
 };
 
@@ -197,13 +202,15 @@ $handed = false; $tok = 0; $answer = null;
 for ($round = 0; $round < 4; $round++) {
   [$code, $j, $raw] = $call($messages);
   if ($code !== 200 || empty($j['choices'][0]['message'])) {
-    @file_put_contents($PRIV . '/chat-error.log', date('c') . "\tHTTP=$code\t" . substr(preg_replace('/(sk-|AIza)[^"\s]+/', '[x]', (string)$raw), 0, 300) . "\n", FILE_APPEND | LOCK_EX);
+    @file_put_contents($PRIV . '/chat-error.log', date('c') . "\tHTTP=$code\t" . substr(preg_replace('/(sk-|AIza|AQ\.)[^"\s]+/', '[x]', (string)$raw), 0, 300) . "\n", FILE_APPEND | LOCK_EX);
     $out(['ok' => false, 'a' => $msg['err'][$lang]]);
   }
   $tok += (int)($j['usage']['total_tokens'] ?? 0);
   $m = $j['choices'][0]['message'];
   if (empty($m['tool_calls'])) { $answer = trim((string)($m['content'] ?? '')); break; }
-  $messages[] = ['role' => 'assistant', 'content' => $m['content'] ?? '', 'tool_calls' => $m['tool_calls']];
+  $am = ['role' => 'assistant', 'content' => $m['content'] ?? '', 'tool_calls' => $m['tool_calls']];
+  if (isset($m['extra_content'])) $am['extra_content'] = $m['extra_content'];   // Gemini cần giữ "chữ ký suy nghĩ"
+  $messages[] = $am;
   foreach ($m['tool_calls'] as $tc) {
     $args = json_decode((string)($tc['function']['arguments'] ?? '{}'), true) ?: [];
     $fn = $tc['function']['name'] ?? '';
