@@ -1,6 +1,7 @@
 <?php
 // Chatbot web Unison: nhận tin khách → gọi Qwen (Alibaba Cloud) → trả lời.
-// Cấu hình bí mật NGOÀI public_html: unison-private/qwen.php (mã AI), tg.php (Telegram), chat-kb.txt (sổ tay).
+// Cấu hình bí mật NGOÀI public_html: unison-private/ai.php (AI đang dùng; nếu không có thì dùng qwen.php), tg.php (Telegram), chat-kb.txt (sổ tay).
+// Đổi AI: ai.php trả về ['key'=>..., 'base'=>..., 'model'=>..., 'extra'=>[...]]. Xóa ai.php để quay về Qwen.
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo '{"ok":false}'; exit; }
@@ -176,14 +177,16 @@ $tools = [
   ]],
 ];
 
-$cfg = @include $PRIV . '/qwen.php';
+$cfg = is_file($PRIV . '/ai.php') ? @include $PRIV . '/ai.php' : @include $PRIV . '/qwen.php';
 if (!is_array($cfg)) $out(['ok' => false, 'a' => $msg['err'][$lang]]);
-$call = function ($messages) use ($cfg, $MODEL, $tools) {
+if (!empty($cfg['model'])) $MODEL = $cfg['model'];
+$EXTRA = $cfg['extra'] ?? (isset($cfg['model']) ? [] : ['enable_thinking' => false]);
+$call = function ($messages) use ($cfg, $MODEL, $tools, $EXTRA) {
   $ch = curl_init($cfg['base'] . '/chat/completions');
   curl_setopt_array($ch, [CURLOPT_POST => 1, CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 45,
     CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $cfg['key']],
-    CURLOPT_POSTFIELDS => json_encode(['model' => $MODEL, 'messages' => $messages, 'tools' => $tools,
-      'temperature' => 0.3, 'max_tokens' => 600, 'enable_thinking' => false], JSON_UNESCAPED_UNICODE)]);
+    CURLOPT_POSTFIELDS => json_encode(array_merge(['model' => $MODEL, 'messages' => $messages, 'tools' => $tools,
+      'temperature' => 0.3, 'max_tokens' => 600], $EXTRA), JSON_UNESCAPED_UNICODE)]);
   $r = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
   $j = json_decode((string)$r, true);
   return [$code, $j, $r];
@@ -194,7 +197,7 @@ $handed = false; $tok = 0; $answer = null;
 for ($round = 0; $round < 4; $round++) {
   [$code, $j, $raw] = $call($messages);
   if ($code !== 200 || empty($j['choices'][0]['message'])) {
-    @file_put_contents($PRIV . '/chat-error.log', date('c') . "\tHTTP=$code\t" . substr(preg_replace('/sk-[^"\s]+/', '[x]', (string)$raw), 0, 300) . "\n", FILE_APPEND | LOCK_EX);
+    @file_put_contents($PRIV . '/chat-error.log', date('c') . "\tHTTP=$code\t" . substr(preg_replace('/(sk-|AIza)[^"\s]+/', '[x]', (string)$raw), 0, 300) . "\n", FILE_APPEND | LOCK_EX);
     $out(['ok' => false, 'a' => $msg['err'][$lang]]);
   }
   $tok += (int)($j['usage']['total_tokens'] ?? 0);
