@@ -53,7 +53,11 @@ foreach (array_slice($in['m'], -12) as $m) {
 if (!$hist || end($hist)['role'] !== 'user') { http_response_code(400); echo '{"ok":false}'; exit; }
 
 // ---- Bảng giá + phòng trống (cùng file web đang dùng) ----
-$GIA = @json_decode(@file_get_contents(__DIR__ . '/data/gia.json'), true);
+$GIA = null;   // giá sống giống hệt trang web (gia.php); lỗi thì dùng bản lưu data/gia.json
+$gc = curl_init('https://unisonresidences.com/gia.php'); curl_setopt_array($gc, [CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 8]);
+$gr = curl_exec($gc); $gcode = curl_getinfo($gc, CURLINFO_HTTP_CODE); curl_close($gc);
+if ($gcode === 200) { $GIA = json_decode((string)$gr, true); if (empty($GIA['r'])) $GIA = null; }
+if (!$GIA) $GIA = @json_decode(@file_get_contents(__DIR__ . '/data/gia.json'), true);
 $HN = ['harmony' => 'The Harmony (140 Pho Duc Chinh)', 'thonhuom' => '13 Tho Nhuom', 'gamcau' => '18 Gam Cau', 'dongxuan' => '52 Dong Xuan', 'lynamde' => '93K Ly Nam De'];
 $RN = ['harmony' => ['Studio', 'Two-bedroom apartment', '7th-floor penthouse', 'Whole floor 2–6 (2BR + studio)', 'Whole 7th floor (penthouse + studio)']];
 function price_check($a, $GIA, $HN, $RN) {
