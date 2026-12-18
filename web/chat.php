@@ -99,6 +99,13 @@ function handoff($a, $lang, $sid, $ip, $PRIV, $hist) {
   $cut = fn($v, $n) => mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)$v)), 0, $n);
   $nm = $cut($a['name'] ?? '', 80); $ch = $cut($a['channel'] ?? '', 20); $ct = $cut($a['contact'] ?? '', 120);
   if (mb_strlen($nm) < 2 || mb_strlen($ct) < 5) return ['error' => 'need the guest name and a contact (WhatsApp/Zalo phone with country code, WeChat ID, LINE ID or email) before handing off'];
+  // Chặn AI tự bịa: tên và liên hệ phải do chính khách gõ trong cuộc chat; không được dùng số của Unison.
+  $said = ''; foreach ($hist as $m) if ($m['role'] === 'user') $said .= ' ' . mb_strtolower($m['content']);
+  $dg = preg_replace('/\D/', '', $ct); $saidDg = preg_replace('/\D/', '', $said);
+  $own = in_array(ltrim($dg, '0'), ['938936253', '84938936253'], true);
+  $ctOk = !$own && ((strlen($dg) >= 7 && strpos($saidDg, substr($dg, -7)) !== false) || (strlen($dg) < 7 && mb_strpos($said, mb_strtolower($ct)) !== false));
+  $nmOk = false; foreach (preg_split('/\s+/u', mb_strtolower($nm)) as $w) if (mb_strlen($w) >= 2 && mb_strpos($said, $w) !== false) $nmOk = true;
+  if (!$ctOk || !$nmOk) return ['error' => 'The guest has NOT given their own name and contact in this chat. Never invent them and never use Unison\'s own number. Ask the guest for their name and how staff should contact them, then call request_staff again.'];
   $L = ['zh' => '中文', 'en' => 'English', 'vi' => 'Tiếng Việt'];
   $conv = '';
   foreach (array_slice($hist, -8) as $m) $conv .= ($m['role'] === 'user' ? '🧑 ' : '🤖 ') . mb_substr($m['content'], 0, 220) . "\n";
@@ -107,7 +114,7 @@ function handoff($a, $lang, $sid, $ip, $PRIV, $hist) {
     . "📞 Liên hệ qua " . ($ch ?: '?') . ": $ct\n"
     . "🌐 Ngôn ngữ: " . ($L[$lang] ?? $lang) . "\n"
     . "🏠 " . $cut($a['place'] ?? '', 80) . "\n"
-    . "📅 " . $cut($a['dates'] ?? '', 60) . " · " . $cut($a['guests'] ?? '', 20) . " khách\n"
+    . "📅 " . $cut($a['dates'] ?? '', 60) . " · " . preg_replace('/\s*(khách|guests?)\s*$/iu', '', $cut($a['guests'] ?? '', 20)) . " khách\n"
     . "📝 Khách cần: " . $cut($a['need'] ?? '', 300) . "\n"
     . "🕒 " . date('H:i d/m/Y') . "\n"
     . "— Đoạn chat gần nhất —\n" . $conv
@@ -156,6 +163,7 @@ STRICT RULES:
 
 HANDING OFF TO A HUMAN (call the tool request_staff):
 - When the guest wants to book, asks for a discount/special request, wants airport pick-up, has a complaint, or asks something you cannot answer, or simply asks for a person.
+- NEVER invent the guest's name or contact, and never put Unison's own phone number as the guest's contact. If the guest has not typed their name and contact in this chat, ask for them before calling request_staff.
 - First ask for: name, and how staff should contact them (WhatsApp or Zalo phone number with country code, WeChat ID, LINE ID, or email). Also make sure you know the place, dates and number of guests if relevant.
 - If the guest gives only a phone number without saying WhatsApp or Zalo, use channel "Phone" and never tell the guest staff will use an app they did not choose.
 - After the tool succeeds, tell the guest staff will contact them soon (usually within 15 minutes between 8:00 and 22:00 Vietnam time; otherwise the next morning). They can also message directly: WhatsApp/Zalo +84 938 936 253.
