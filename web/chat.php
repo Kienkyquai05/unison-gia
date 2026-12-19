@@ -136,6 +136,16 @@ function handoff($a, $lang, $sid, $ip, $PRIV, $hist) {
 
 // ---- Lời dặn cho AI ----
 $kb = (string)@file_get_contents($PRIV . '/chat-kb.txt');
+// Phần bổ sung hằng tuần (anh Kiên duyệt) lấy từ GitHub chatbot/kb-bo-sung.txt, lưu tạm 5 phút
+$KX = $PRIV . '/kb-bo-sung-cache.txt';
+if (!is_file($KX) || time() - filemtime($KX) >= 300) {
+  $kc = curl_init('https://raw.githubusercontent.com/Kienkyquai05/unison-gia/main/chatbot/kb-bo-sung.txt?t=' . time());
+  curl_setopt_array($kc, [CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 6, CURLOPT_USERAGENT => 'unison-web']);
+  $kr = curl_exec($kc); $kcode = curl_getinfo($kc, CURLINFO_HTTP_CODE); curl_close($kc);
+  if ($kcode === 200 && strlen((string)$kr) > 20 && strlen((string)$kr) < 60000) @file_put_contents($KX, $kr, LOCK_EX); else @touch($KX);
+}
+$kx = trim((string)@file_get_contents($KX));
+if ($kx !== '') $kb .= "\n\n" . $kx;
 $today = date('Y-m-d (l)');
 $LN = ['vi' => 'Vietnamese', 'en' => 'English', 'zh' => 'Chinese'];
 $sys = <<<TXT
