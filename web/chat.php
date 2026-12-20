@@ -237,17 +237,25 @@ $cfg = is_file($PRIV . '/ai.php') ? @include $PRIV . '/ai.php' : @include $PRIV 
 if (!is_array($cfg)) $out(['ok' => false, 'a' => $msg['err'][$lang]]);
 if (!empty($cfg['model'])) $MODEL = $cfg['model'];
 $EXTRA = $cfg['extra'] ?? (isset($cfg['model']) ? [] : ['enable_thinking' => false]);
-$MODELS = array_values(array_unique(array_merge([$MODEL], $cfg['fallback'] ?? [])));
-$call = function ($messages) use ($cfg, $MODELS, $tools, $EXTRA) {
-  foreach ($MODELS as $i => $MODEL) {
-  $ch = curl_init($cfg['base'] . '/chat/completions');
-  curl_setopt_array($ch, [CURLOPT_POST => 1, CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => ($i ? 20 : 25),
-    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $cfg['key']],
-    CURLOPT_POSTFIELDS => json_encode(array_merge(['model' => $MODEL, 'messages' => $messages, 'tools' => $tools,
-      'temperature' => 0.3, 'max_tokens' => 600], $EXTRA), JSON_UNESCAPED_UNICODE)]);
+// Chuỗi AI: thử lần lượt, AI đầu lỗi/quá tải thì chuyển AI sau (có thể khác hãng)
+$CHAIN = [];
+foreach (($cfg['chain'] ?? [$cfg]) as $c) {
+  if (empty($c['key']) || empty($c['base'])) continue;
+  foreach (array_values(array_unique(array_merge([$c['model'] ?? $MODEL], $c['fallback'] ?? []))) as $m)
+    $CHAIN[] = ['base' => $c['base'], 'key' => $c['key'], 'model' => $m, 'extra' => $c['extra'] ?? $EXTRA, 'claude' => strpos($c['base'], 'anthropic.com') !== false];
+}
+$call = function ($messages) use ($CHAIN, $tools) {
+  $code = 0; $j = null; $r = '';
+  foreach ($CHAIN as $i => $A) {
+  $body = ['model' => $A['model'], 'messages' => $messages, 'tools' => $tools, 'max_tokens' => $A['claude'] ? 2000 : 600];
+  if (!$A['claude']) $body['temperature'] = 0.3;   // Claude mới không nhận temperature < 1
+  $ch = curl_init($A['base'] . '/chat/completions');
+  curl_setopt_array($ch, [CURLOPT_POST => 1, CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => ($i ? 20 : 30),
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $A['key']],
+    CURLOPT_POSTFIELDS => json_encode(array_merge($body, $A['extra']), JSON_UNESCAPED_UNICODE)]);
   $r = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
   $j = json_decode((string)$r, true);
-  if (!in_array($code, [0, 429, 500, 503], true)) break;   // lỗi tạm (quá tải) -> thử AI dự phòng
+  if ($code === 200 || !in_array($code, [0, 401, 402, 403, 404, 408, 429, 500, 502, 503, 504, 529], true)) break;   // lỗi tạm/hết tiền -> thử AI dự phòng
   }
   return [$code, $j, $r];
 };
@@ -271,7 +279,7 @@ $handed = false; $tok = 0; $answer = null;
 for ($round = 0; $round < 4; $round++) {
   [$code, $j, $raw] = $call($messages);
   if ($code !== 200 || empty($j['choices'][0]['message'])) {
-    @file_put_contents($PRIV . '/chat-error.log', date('c') . "\tHTTP=$code\t" . substr(preg_replace('/(sk-|AIza|AQ\.)[^"\s]+/', '[x]', (string)$raw), 0, 300) . "\n", FILE_APPEND | LOCK_EX);
+    @file_put_contents($PRIV . '/chat-error.log', date('c') . "\tHTTP=$code\t" . substr(preg_replace('/(sk-ant-|sk-|AIza|AQ\.)[^"\s]+/', '[x]', (string)$raw), 0, 300) . "\n", FILE_APPEND | LOCK_EX);
     $out(['ok' => false, 'a' => $msg['err'][$lang]]);
   }
   $tok += (int)($j['usage']['total_tokens'] ?? 0);
