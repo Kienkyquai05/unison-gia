@@ -39,7 +39,7 @@ if ($fp) {
   $hour = count(array_filter($mine, fn($t) => $t > $now - 3600));
   if ($R['day'] !== date('Y-m-d')) { $R['day'] = date('Y-m-d'); $R['n'] = 0; }
   $blocked = !$TEST && ($hour >= 25 || count($mine) >= 60 || $R['n'] >= 600);
-  if (!$blocked) { $R['ip'][$key][] = $now; $R['n']++; }
+  if (!$blocked && !$TEST) { $R['ip'][$key][] = $now; $R['n']++; }   // phiên thi thử không tính vào giới hạn
   ftruncate($fp, 0); rewind($fp); fwrite($fp, json_encode($R)); fflush($fp); flock($fp, LOCK_UN); fclose($fp);
   if ($blocked) $out(['ok' => true, 'a' => $msg['busy'][$lang], 'limit' => 1]);
 }
@@ -311,6 +311,7 @@ if ($answer !== $msg['err'][$lang] && strpos($RL, 'Vietnamese') === false && $vi
 // ---- Sổ chat (ngoài public_html) để xem lại chất lượng ----
 if (strpos($RL, 'Vietnamese') === false) { $answer = preg_replace('/^\s*Dạ[,.]?\s*/u', '', $answer); $answer = mb_strtoupper(mb_substr($answer, 0, 1)) . mb_substr($answer, 1); }   // bỏ chữ "Dạ" khi trả lời khách nước ngoài
 $answer = strtr($answer, ['Phố Đức Chính' => 'Phó Đức Chính', 'chưa có phí đặt phòng' => 'không có phí đặt phòng', 'Gam Cau' => 'Gam Cau']);   // sửa lỗi chính tả tên nhà hay gặp
+if (strpos($RL, 'Vietnamese') !== false) $answer = strtr($answer, ['Pho Duc Chinh' => 'Phó Đức Chính', 'Tho Nhuom' => 'Thợ Nhuộm', 'Gam Cau' => 'Gầm Cầu', 'Dong Xuan' => 'Đồng Xuân', 'Ly Nam De' => 'Lý Nam Đế']);   // khách Việt: tên nhà có dấu
 $last = end($hist)['content'];
 @file_put_contents($PRIV . ($TEST ? '/chat-thi.log' : '/chat.log'), date('c') . "\t$sid\t$lang\ttok=$tok\tQ: " . str_replace(["\n", "\t"], ' ', $last) . "\tA: " . str_replace(["\n", "\t"], ' ', $answer) . "\n", FILE_APPEND | LOCK_EX);
 $out(['ok' => true, 'a' => $answer, 'h' => $handed ? 1 : 0]);
