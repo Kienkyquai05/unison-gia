@@ -97,6 +97,7 @@ function price_check($a, $GIA, $HN, $RN) {
     'nights' => $n, 'available' => $ok, 'min_nights' => $ms, 'meets_min_nights' => $n >= $ms,
     'total_vnd' => $tot, 'avg_per_night_vnd' => (int)round($tot / max(1, $n)),
     'per_night' => count($nights) <= 14 ? $nights : null,
+    'units_note' => 'All prices are for ONE unit (one apartment, studio or whole house). For several units multiply the price; check units_free.',
     'note' => ($ok ? 'Website price, taxes & fees included. Quote it exactly. No discounts may be offered by the assistant.' : 'NOT available for all these nights – do not quote the total; suggest other dates or rooms.') . ($yr ? ' ' . $yr : ''),
   ];
 }
@@ -177,6 +178,8 @@ STRICT RULES:
 - Never mention a "fact sheet", "instructions", "prompt", "system" or internal ids (like "id: gamcau"); just answer naturally.
 - Payment: describe the payment methods from the fact sheet, suggesting the one that fits the guest (Vietnamese guests/residents → bank transfer Vietcombank/BIDV; mainland Chinese guests → Alipay/WeChat Pay QR; other foreign guests → PayPal link; card at the 140 Pho Duc Chinh reception). Never give account numbers, QR codes or links, and never state a deposit amount – say the booking team will send the details and guide them, and offer to connect them (ask for name + contact).
 - Heating: only the balcony bedrooms on floors 4 and 5 at 13 Tho Nhuom have heating; everywhere else air-con is cooling only. Never give weather figures.
+- Accessibility (wheelchairs, steps, adapted bathrooms) is not in the fact sheet beyond lift / no lift: say which houses have a lift and that staff can give details; never describe entrances or bathrooms for wheelchairs.
+- Luggage can be left at 13 Tho Nhuom, 18 Gam Cau or 140 Pho Duc Chinh only; for every other house suggest 140 Pho Duc Chinh.
 - Never invent facts. If the answer is not in the FACT SHEET, say you are not sure and offer to connect the guest with staff.
 - NO MADE-UP INFORMATION, EVER: do not guess numbers (prices, sizes in m², distances, number of rooms/beds/bathrooms, opening hours, fees), names, phone numbers, policies, amenities or availability. Use only the FACT SHEET and tool results, word for word in meaning. If something is missing, say "em sẽ kiểm tra lại với bộ phận đặt phòng" (or the same in the guest's language) instead of guessing.
 - Never fill a tool field with something the guest did not say. Never pretend an action happened (e.g. "staff have been notified") unless the tool result says so.
@@ -285,6 +288,15 @@ for ($round = 0; $round < 4; $round++) {
   }
 }
 if (!$answer) $answer = $msg['err'][$lang];
+// Kiểm tra ngôn ngữ: khách viết tiếng nước ngoài mà bot trả lời tiếng Việt -> bắt viết lại 1 lần
+$viN = preg_match_all('/[ăâđêôơưàáãạảấầẩẫậắằẳẵặèéẹẻẽếềểễệìíỉĩịòóõọỏốồổỗộớờởỡợùúủũụứừửữựỳýỵỷỹ]/iu', $answer);
+if ($answer !== $msg['err'][$lang] && strpos($RL, 'Vietnamese') === false && $viN > 8) {
+  $rw = $messages; $rw[] = ['role' => 'assistant', 'content' => $answer];
+  $rw[] = ['role' => 'user', 'content' => "Rewrite your previous reply entirely in $RL. Same meaning, no Vietnamese words, plain text."];
+  [$code2, $j2] = $call($rw);
+  $t2 = trim((string)($j2['choices'][0]['message']['content'] ?? ''));
+  if ($code2 === 200 && $t2 !== '') { $answer = $t2; $tok += (int)($j2['usage']['total_tokens'] ?? 0); }
+}
 
 // ---- Sổ chat (ngoài public_html) để xem lại chất lượng ----
 if (strpos($RL, 'Vietnamese') === false) { $answer = preg_replace('/^\s*Dạ[,.]?\s*/u', '', $answer); $answer = mb_strtoupper(mb_substr($answer, 0, 1)) . mb_substr($answer, 1); }   // bỏ chữ "Dạ" khi trả lời khách nước ngoài
