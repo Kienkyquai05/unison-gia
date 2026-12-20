@@ -13,6 +13,7 @@ if (!is_array($in) || empty($in['m']) || !is_array($in['m'])) { http_response_co
 $lang = in_array($in['lang'] ?? '', ['vi', 'en', 'zh'], true) ? $in['lang'] : 'en';
 $sid = preg_replace('/[^a-z0-9]/', '', strtolower((string)($in['sid'] ?? ''))) ?: 'x';
 $sid = substr($sid, 0, 16);
+$TEST = strpos($sid, 'thiz8k4') === 0;   // phiên thi thử của Claude: không giới hạn, không gửi Telegram, ghi sổ riêng
 $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 $now = time();
 $msg = [
@@ -36,7 +37,7 @@ if ($fp) {
   $mine = $R['ip'][$key] ?? [];
   $hour = count(array_filter($mine, fn($t) => $t > $now - 3600));
   if ($R['day'] !== date('Y-m-d')) { $R['day'] = date('Y-m-d'); $R['n'] = 0; }
-  $blocked = $hour >= 25 || count($mine) >= 60 || $R['n'] >= 600;
+  $blocked = !$TEST && ($hour >= 25 || count($mine) >= 60 || $R['n'] >= 600);
   if (!$blocked) { $R['ip'][$key][] = $now; $R['n']++; }
   ftruncate($fp, 0); rewind($fp); fwrite($fp, json_encode($R)); fflush($fp); flock($fp, LOCK_UN); fclose($fp);
   if ($blocked) $out(['ok' => true, 'a' => $msg['busy'][$lang], 'limit' => 1]);
@@ -119,6 +120,7 @@ function handoff($a, $lang, $sid, $ip, $PRIV, $hist) {
     . "🕒 " . date('H:i d/m/Y') . "\n"
     . "— Đoạn chat gần nhất —\n" . $conv
     . "➡️ Nhắn khách càng nhanh càng tốt.";
+  if (strpos($sid, 'thiz8k4') === 0) { @file_put_contents($PRIV . '/chat-thi.log', date('c') . "\t$sid\tHANDOFF\t" . str_replace("\n", ' | ', $txt) . "\n", FILE_APPEND | LOCK_EX); return ['sent' => true, 'tell_guest' => 'Staff have been notified and will contact the guest on the channel given.']; }
   @file_put_contents($PRIV . '/chat-handoff.log', date('c') . "\t$sid\t" . str_replace("\n", ' | ', $txt) . "\tIP=$ip\n", FILE_APPEND | LOCK_EX);
   $sent = false;
   $cfg = @include $PRIV . '/tg.php';
@@ -257,5 +259,5 @@ if (!$answer) $answer = $msg['err'][$lang];
 
 // ---- Sổ chat (ngoài public_html) để xem lại chất lượng ----
 $last = end($hist)['content'];
-@file_put_contents($PRIV . '/chat.log', date('c') . "\t$sid\t$lang\ttok=$tok\tQ: " . str_replace(["\n", "\t"], ' ', $last) . "\tA: " . str_replace(["\n", "\t"], ' ', $answer) . "\n", FILE_APPEND | LOCK_EX);
+@file_put_contents($PRIV . ($TEST ? '/chat-thi.log' : '/chat.log'), date('c') . "\t$sid\t$lang\ttok=$tok\tQ: " . str_replace(["\n", "\t"], ' ', $last) . "\tA: " . str_replace(["\n", "\t"], ' ', $answer) . "\n", FILE_APPEND | LOCK_EX);
 $out(['ok' => true, 'a' => $answer, 'h' => $handed ? 1 : 0]);
