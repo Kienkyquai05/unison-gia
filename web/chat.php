@@ -310,6 +310,7 @@ if ($answer !== $msg['err'][$lang] && strpos($RL, 'Vietnamese') === false && $vi
 
 // ---- Sổ chat (ngoài public_html) để xem lại chất lượng ----
 if (strpos($RL, 'Vietnamese') === false) { $answer = preg_replace('/^\s*Dạ[,.]?\s*/u', '', $answer); $answer = mb_strtoupper(mb_substr($answer, 0, 1)) . mb_substr($answer, 1); }   // bỏ chữ "Dạ" khi trả lời khách nước ngoài
+$answer = strtr($answer, ['Phố Đức Chính' => 'Phó Đức Chính', 'chưa có phí đặt phòng' => 'không có phí đặt phòng', 'Gam Cau' => 'Gam Cau']);   // sửa lỗi chính tả tên nhà hay gặp
 $last = end($hist)['content'];
 @file_put_contents($PRIV . ($TEST ? '/chat-thi.log' : '/chat.log'), date('c') . "\t$sid\t$lang\ttok=$tok\tQ: " . str_replace(["\n", "\t"], ' ', $last) . "\tA: " . str_replace(["\n", "\t"], ' ', $answer) . "\n", FILE_APPEND | LOCK_EX);
 $out(['ok' => true, 'a' => $answer, 'h' => $handed ? 1 : 0]);
