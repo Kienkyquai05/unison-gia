@@ -67,7 +67,7 @@ if (!is_file($GC) || time() - filemtime($GC) >= 300) {
 if (!$GIA) $GIA = @json_decode(@file_get_contents($GC), true);
 if (empty($GIA['r'])) $GIA = @json_decode(@file_get_contents(__DIR__ . '/data/gia.json'), true);
 $HN = ['harmony' => 'The Harmony (140 Pho Duc Chinh)', 'thonhuom' => '13 Tho Nhuom', 'gamcau' => '18 Gam Cau', 'dongxuan' => '52 Dong Xuan', 'lynamde' => '93K Ly Nam De'];
-$RN = ['harmony' => ['Studio', 'Two-bedroom apartment', '7th-floor penthouse', 'Whole floor 2–6 (2BR + studio)', 'Whole 7th floor (penthouse + studio)']];
+$RN = ['harmony' => ['Studio', 'Two-bedroom apartment', '7th-floor penthouse', 'One whole floor (one 2-bedroom 2-bathroom apartment + one studio; say "thuê nguyên một tầng", never "cả tầng 2–6")', 'Whole 7th floor (penthouse + studio)']];
 function price_check($a, $GIA, $HN, $RN) {
   $h = (string)($a['house'] ?? ''); $ri = (int)($a['room'] ?? 0);
   if (!isset($HN[$h])) return ['error' => 'unknown house id; use harmony, thonhuom, gamcau, dongxuan or lynamde'];
