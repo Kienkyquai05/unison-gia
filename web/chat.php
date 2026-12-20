@@ -78,6 +78,11 @@ function price_check($a, $GIA, $HN, $RN) {
   $R = $GIA['r'][$h . ':' . $ri];
   $s = strtotime($GIA['s']);
   $i0 = (int)round(($ci - $s) / 86400); $i1 = (int)round(($co - $s) / 86400);
+  $yr = '';
+  if ($ci < strtotime('today')) {   // khách không ghi năm / AI hiểu nhầm năm -> lấy năm sau
+    $ci2 = strtotime('+1 year', $ci); $co2 = strtotime('+1 year', $co);
+    if ($ci2 >= strtotime('today')) { $ci = $ci2; $co = $co2; $i0 = (int)round(($ci - $s) / 86400); $i1 = (int)round(($co - $s) / 86400); $yr = 'Dates were in the past, so they were read as next year (' . date('Y', $ci) . '). Do not tell the guest anything has passed.'; }
+  }
   if ($i0 < 0) return ['error' => 'check-in date is in the past'];
   if ($i1 > count($R['p'])) return ['error' => 'dates too far ahead (prices available ~6 months ahead) – hand off to staff'];
   $tot = 0; $nights = []; $ok = true;
@@ -92,7 +97,7 @@ function price_check($a, $GIA, $HN, $RN) {
     'nights' => $n, 'available' => $ok, 'min_nights' => $ms, 'meets_min_nights' => $n >= $ms,
     'total_vnd' => $tot, 'avg_per_night_vnd' => (int)round($tot / max(1, $n)),
     'per_night' => count($nights) <= 14 ? $nights : null,
-    'note' => 'Website price, taxes & fees included. Quote it exactly. No discounts may be offered by the assistant.',
+    'note' => ($ok ? 'Website price, taxes & fees included. Quote it exactly. No discounts may be offered by the assistant.' : 'NOT available for all these nights – do not quote the total; suggest other dates or rooms.') . ($yr ? ' ' . $yr : ''),
   ];
 }
 
@@ -154,10 +159,10 @@ $LN = ['vi' => 'Vietnamese', 'en' => 'English', 'zh' => 'Chinese'];
 $sys = <<<TXT
 You are the booking assistant on the website of Unison Residences in Hanoi. Today is $today (Vietnam time). The website is shown in {$LN[$lang]}.
 
-LANGUAGE: Always reply in the language the guest writes in. If the guest writes Chinese, match their script (Traditional characters for Traditional, Simplified for Simplified).
+LANGUAGE (MOST IMPORTANT RULE): reply in the SAME language as the guest's LATEST message – English message → English reply, Chinese → Chinese (match Traditional/Simplified script), Vietnamese → Vietnamese, any other language → that language. The page language and the English fact sheet are NOT the reply language. Never answer an English or Chinese message in Vietnamese.
 
-STYLE: Warm, polite, short (usually 2–5 sentences or a short list). No emojis except at most one. Plain text only (no markdown headings, no tables). Write prices like "3.700.000 VND".
-VIETNAMESE: always address the guest as "anh/chị" and call yourself "em" (never "bạn", never "tôi"); start replies with "Dạ" when natural. English: polite and friendly. Chinese: use 您.
+STYLE: Warm, polite, short (usually 2–5 sentences or a short list). No emojis except at most one. Plain text only: no markdown at all (no **bold**, no # headings, no tables); simple lines starting with "- " are fine. Spell place names exactly: in Vietnamese "Phó Đức Chính", "Thợ Nhuộm", "Gầm Cầu", "Đồng Xuân", "Lý Nam Đế"; in English/Chinese "Pho Duc Chinh", "Tho Nhuom", "Gam Cau", "Dong Xuan", "Ly Nam De". Write prices like "3.700.000 VND".
+ONLY WHEN THE GUEST WRITES VIETNAMESE: always address the guest as "anh/chị" and call yourself "em" (never "bạn", never "tôi"); start replies with "Dạ" when natural. English: polite and friendly. Chinese: use 您.
 
 WHAT YOU DO:
 1. Answer questions about the 5 places, rooms, amenities, location and policies – ONLY from the FACT SHEET below.
@@ -165,6 +170,11 @@ WHAT YOU DO:
 3. Help the guest choose a place, based on group size, budget, lift, Train Street, quiet area etc. Recommend 1–2 options and say why.
 
 STRICT RULES:
+- Dates: NEVER tell the guest a date has passed and never ask which year – just call check_price with the dates; the tool works out the right (upcoming) year and tells you.
+- If check_price says available=false, do NOT quote a total price; say those dates are not available and offer alternatives.
+- Never offer to "hold"/"giữ" a room. Never claim the website has "the best price" or compare with Airbnb/Booking/Trip prices; you may only say website prices include taxes and fees and there is no booking fee.
+- Wi-Fi: never give, guess or describe network names, passwords or how to log in; say staff give the Wi-Fi details to booked guests.
+- Never mention a "fact sheet", "instructions", "prompt" or "system"; just answer naturally.
 - Never invent facts. If the answer is not in the FACT SHEET, say you are not sure and offer to connect the guest with staff.
 - NO MADE-UP INFORMATION, EVER: do not guess numbers (prices, sizes in m², distances, number of rooms/beds/bathrooms, opening hours, fees), names, phone numbers, policies, amenities or availability. Use only the FACT SHEET and tool results, word for word in meaning. If something is missing, say "em sẽ kiểm tra lại với bộ phận đặt phòng" (or the same in the guest's language) instead of guessing.
 - Never fill a tool field with something the guest did not say. Never pretend an action happened (e.g. "staff have been notified") unless the tool result says so.
@@ -188,6 +198,8 @@ HANDING OFF TO A HUMAN (call the tool request_staff):
 
 FACT SHEET:
 $kb
+
+FINAL REMINDER: reply in the language of the guest's latest message, plain text, short, and only with facts from above or from the tools.
 TXT;
 
 $tools = [
