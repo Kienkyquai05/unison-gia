@@ -13,7 +13,8 @@ if (!is_array($in) || empty($in['m']) || !is_array($in['m'])) { http_response_co
 $lang = in_array($in['lang'] ?? '', ['vi', 'en', 'zh'], true) ? $in['lang'] : 'en';
 $sid = preg_replace('/[^a-z0-9]/', '', strtolower((string)($in['sid'] ?? ''))) ?: 'x';
 $sid = substr($sid, 0, 16);
-$TEST = strpos($sid, 'thiz8k4') === 0;   // phiên thi thử của Claude: không giới hạn, không gửi Telegram, ghi sổ riêng
+$TP = trim((string)@file_get_contents($PRIV . '/thi-prefix.txt'));   // mã phiên thi thử (bí mật, nằm ngoài kho)
+$TEST = strlen($TP) >= 6 && strpos($sid, $TP) === 0;   // phiên thi thử: không giới hạn, không gửi Telegram, ghi sổ riêng
 $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 $now = time();
 $msg = [
@@ -120,7 +121,7 @@ function handoff($a, $lang, $sid, $ip, $PRIV, $hist) {
     . "🕒 " . date('H:i d/m/Y') . "\n"
     . "— Đoạn chat gần nhất —\n" . $conv
     . "➡️ Nhắn khách càng nhanh càng tốt.";
-  if (strpos($sid, 'thiz8k4') === 0) { @file_put_contents($PRIV . '/chat-thi.log', date('c') . "\t$sid\tHANDOFF\t" . str_replace("\n", ' | ', $txt) . "\n", FILE_APPEND | LOCK_EX); return ['sent' => true, 'tell_guest' => 'Staff have been notified and will contact the guest on the channel given.']; }
+  if (!empty($GLOBALS['TEST'])) { @file_put_contents($PRIV . '/chat-thi.log', date('c') . "\t$sid\tHANDOFF\t" . str_replace("\n", ' | ', $txt) . "\n", FILE_APPEND | LOCK_EX); return ['sent' => true, 'tell_guest' => 'Staff have been notified and will contact the guest on the channel given.']; }
   @file_put_contents($PRIV . '/chat-handoff.log', date('c') . "\t$sid\t" . str_replace("\n", ' | ', $txt) . "\tIP=$ip\n", FILE_APPEND | LOCK_EX);
   $sent = false;
   $cfg = @include $PRIV . '/tg.php';
