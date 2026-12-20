@@ -4,15 +4,15 @@
     vi: { title: "Trợ lý Unison", sub: "Thường trả lời ngay · nhân viên hỗ trợ 8:00–22:00", ph: "Nhập câu hỏi…", send: "Gửi",
       hi: "Xin chào! Tôi là trợ lý của Unison Residences. Tôi có thể báo giá, kiểm tra phòng trống và tư vấn chọn nơi ở. Anh/chị đi mấy người và định ở ngày nào ạ?",
       q: ["Giá phòng cuối tuần này?", "Đi 8 người nên ở đâu?", "Từ sân bay đến thế nào?", "Gặp nhân viên"],
-      direct: "Nhắn trực tiếp", typing: "Đang trả lời…", note: "Trợ lý AI có thể nhầm; giá và đặt phòng do nhân viên xác nhận.", reset: "Cuộc trò chuyện mới" },
+      direct: "Nhắn trực tiếp", typing: "Đang trả lời…", note: "Trợ lý AI có thể nhầm; giá và đặt phòng do nhân viên xác nhận. Tin nhắn được lưu để hỗ trợ đặt phòng, xin đừng gửi số thẻ hay giấy tờ tùy thân.", reset: "Cuộc trò chuyện mới" },
     en: { title: "Unison Assistant", sub: "Instant replies · staff available 8am–10pm", ph: "Type your question…", send: "Send",
       hi: "Hi! I'm the Unison Residences assistant. I can check prices and availability and help you choose a place. How many guests, and which dates?",
       q: ["Price for this weekend?", "Best place for 8 people?", "How to get from the airport?", "Talk to a person"],
-      direct: "Message us directly", typing: "Typing…", note: "AI assistant – may make mistakes; staff confirm prices and bookings.", reset: "New chat" },
+      direct: "Message us directly", typing: "Typing…", note: "AI assistant – may make mistakes; staff confirm prices and bookings. Chats are saved to help with your booking; please don't share card or ID numbers.", reset: "New chat" },
     zh: { title: "Unison 智能助手", sub: "即时回复 · 人工客服 8:00–22:00", ph: "请输入您的问题…", send: "发送",
       hi: "您好！我是 Unison Residences 的助手，可以为您查询价格和空房，并推荐合适的住处。请问几位入住？哪几天？",
       q: ["这个周末多少钱？", "8 个人住哪里好？", "从机场怎么过去？", "联系人工客服"],
-      direct: "直接联系我们", typing: "正在回复…", note: "AI 助手可能出错，价格与预订以工作人员确认为准。", reset: "新对话" },
+      direct: "直接联系我们", typing: "正在回复…", note: "AI 助手可能出错，价格与预订以工作人员确认为准。聊天记录会保存以便处理预订，请勿发送银行卡或证件号码。", reset: "新对话" },
   };
   const L = () => { const x = (document.documentElement.lang || "en").slice(0, 2); return TX[x] ? x : "en"; };
   const T = () => TX[L()] || TX.en;
