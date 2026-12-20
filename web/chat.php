@@ -250,10 +250,10 @@ $call = function ($messages) use ($cfg, $MODELS, $tools, $EXTRA) {
 // Ngôn ngữ trả lời theo tin nhắn mới nhất của khách (AI nhỏ hay quên, nên nhắc thẳng vào tin cuối)
 $detect = function ($t) {
   if (preg_match('/\p{Han}/u', $t)) return 'Chinese (same script as the guest)';
-  if (preg_match('/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/iu', $t)) return 'Vietnamese';
+  if (preg_match('/[ăâđêôơưàáãạảấầẩẫậắằẳẵặèéẹẻẽếềểễệìíỉĩịòóõọỏốồổỗộớờởỡợùúủũụứừửữựỳýỵỷỹ]/iu', $t)) return 'Vietnamese';
   if (preg_match('/\p{Hangul}/u', $t)) return 'Korean';
   if (preg_match('/[\p{Hiragana}\p{Katakana}]/u', $t)) return 'Japanese';
-  if (preg_match('/\b(toi|ban|anh|chi|em|phong|gia|ngay|dem|nguoi|khong|duoc|nha|thang|chot|dat)\b/i', $t)) return 'Vietnamese';
+  if (preg_match('/\b(toi|ban|anh|chi|em|phong|gia|ngay|dem|nguoi|khong|duoc|nha|thang|chot|dat|la|gi|nhe|oi|bao|nhieu|sao|nao|minh)\b/i', $t)) return 'Vietnamese';
   if (preg_match_all('/[a-z]{2,}/i', $t) >= 2 || preg_match('/^(hi|hello|hey|thanks|thank you)\b/i', trim($t))) return 'English';
   return '';
 };
