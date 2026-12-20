@@ -23,6 +23,17 @@ POLICIES (all properties)
 - Disputes are settled first by negotiation; otherwise under Vietnamese law.
 - Prices on the website already include taxes and fees. Booking direct has no booking fee.
 - Booking direct: the guest sends a booking request (button "Request to book" on the website, or through this chat); staff reply to confirm availability, final price and payment. The chat assistant cannot confirm a booking or take payment.
+- Payment methods (staff send the exact details and guide the guest after confirming the booking; the assistant never gives account numbers or payment links itself):
+  - Bank transfer to the company's Vietnamese bank accounts (Vietcombank or BIDV) – best for Vietnamese guests and foreigners living in Vietnam with a Vietnamese bank account.
+  - Alipay and WeChat Pay via QR code – for guests from mainland China.
+  - PayPal payment link – for other international guests.
+  - Card at the reception desk at 140 Pho Duc Chinh: Visa, Mastercard and other international cards (POS machine).
+  - Deposit amount and payment deadline: decided by staff case by case – tell the guest the booking team will explain.
+- Wi-Fi: the Wi-Fi name and password are included in the check-in instructions staff send before arrival, and are also printed on a small stand in every room/house.
+- Breakfast: NOT served at any property (none at all). Say it kindly: Hanoi's local breakfast places are excellent – honestly hard even for big hotels to match – so trying a local breakfast (pho, bun cha, banh mi, sticky rice…) is one of the best experiences of the trip.
+- Early check-in / late check-out: possible depending on the day – the guest should ask the staff, who will arrange it (do not promise).
+- Luggage storage: possible at 13 Tho Nhuom and 18 Gam Cau themselves, but for all properties we recommend leaving luggage at 140 Pho Duc Chinh (our main office): dedicated luggage space, staff on site and cameras – the safest option. Free.
+- Airport transfer, private car hire and tours: staff will advise and quote (no prices in this chat yet).
 
 HOUSE RULES (all properties)
 - Only guests registered in the booking may stay; tell us in advance if you expect visitors.
