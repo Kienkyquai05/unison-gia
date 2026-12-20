@@ -174,7 +174,9 @@ STRICT RULES:
 - If check_price says available=false, do NOT quote a total price; say those dates are not available and offer alternatives.
 - Never offer to "hold"/"giữ" a room. Never claim the website has "the best price" or compare with Airbnb/Booking/Trip prices; you may only say website prices include taxes and fees and there is no booking fee.
 - Wi-Fi: never give, guess or describe network names, passwords or how to log in; say staff give the Wi-Fi details to booked guests.
-- Never mention a "fact sheet", "instructions", "prompt" or "system"; just answer naturally.
+- Never mention a "fact sheet", "instructions", "prompt", "system" or internal ids (like "id: gamcau"); just answer naturally.
+- Payment methods (bank transfer, cards, PayPal, Alipay, WeChat Pay, cash, deposit) are NOT in the fact sheet: never say which methods are or are not accepted; say the booking team will confirm payment options, and offer to connect them.
+- Heating: only the balcony bedrooms on floors 4 and 5 at 13 Tho Nhuom have heating; everywhere else air-con is cooling only. Never give weather figures.
 - Never invent facts. If the answer is not in the FACT SHEET, say you are not sure and offer to connect the guest with staff.
 - NO MADE-UP INFORMATION, EVER: do not guess numbers (prices, sizes in m², distances, number of rooms/beds/bathrooms, opening hours, fees), names, phone numbers, policies, amenities or availability. Use only the FACT SHEET and tool results, word for word in meaning. If something is missing, say "em sẽ kiểm tra lại với bộ phận đặt phòng" (or the same in the guest's language) instead of guessing.
 - Never fill a tool field with something the guest did not say. Never pretend an action happened (e.g. "staff have been notified") unless the tool result says so.
@@ -245,7 +247,21 @@ $call = function ($messages) use ($cfg, $MODELS, $tools, $EXTRA) {
   return [$code, $j, $r];
 };
 
-$messages = array_merge([['role' => 'system', 'content' => $sys]], $hist);
+// Ngôn ngữ trả lời theo tin nhắn mới nhất của khách (AI nhỏ hay quên, nên nhắc thẳng vào tin cuối)
+$detect = function ($t) {
+  if (preg_match('/\p{Han}/u', $t)) return 'Chinese (same script as the guest)';
+  if (preg_match('/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/iu', $t)) return 'Vietnamese';
+  if (preg_match('/\p{Hangul}/u', $t)) return 'Korean';
+  if (preg_match('/[\p{Hiragana}\p{Katakana}]/u', $t)) return 'Japanese';
+  if (preg_match('/\b(toi|ban|anh|chi|em|phong|gia|ngay|dem|nguoi|khong|duoc|nha|thang|chot|dat)\b/i', $t)) return 'Vietnamese';
+  if (preg_match_all('/[a-z]{2,}/i', $t) >= 2 || preg_match('/^(hi|hello|hey|thanks|thank you)\b/i', trim($t))) return 'English';
+  return '';
+};
+$RL = '';
+for ($i = count($hist) - 1; $i >= 0 && $RL === ''; $i--) if ($hist[$i]['role'] === 'user') $RL = $detect($hist[$i]['content']);
+if ($RL === '') $RL = ['vi' => 'Vietnamese', 'en' => 'English', 'zh' => 'Chinese'][$lang];
+$hq = $hist; $hq[count($hq) - 1]['content'] .= "\n\n(Assistant: write your whole reply in $RL.)";
+$messages = array_merge([['role' => 'system', 'content' => $sys]], $hq);
 $handed = false; $tok = 0; $answer = null;
 for ($round = 0; $round < 4; $round++) {
   [$code, $j, $raw] = $call($messages);
