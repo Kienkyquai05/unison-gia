@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /thongke/
+Disallow: /chat-thu.html
+Disallow: /chat.php
+Disallow: /gui-yeu-cau.php
+Sitemap: https://unisonresidences.com/sitemap.xml
