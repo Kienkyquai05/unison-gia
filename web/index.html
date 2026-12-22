@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unison Residences Hanoi</title>
-<meta name="description" content="Unison Residences – căn hộ dịch vụ và nhà nguyên căn tại phố cổ Hà Nội, gần Hồ Gươm.">
+<title>Unison Residences - The Harmony Hanoi | Official Site</title>
+<meta name="description" content="Trang chính thức của Unison Residences: căn hộ The Harmony (140 Phó Đức Chính, gần hồ Trúc Bạch) và 4 nhà nguyên căn khu phố cổ Hà Nội. Đặt trực tiếp, không phí đặt phòng.">
 <link rel="icon" type="image/png" href="mark.png">
 <link rel="apple-touch-icon" href="mark.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Unison Residences">
-<meta property="og:title" content="Unison Residences Hanoi – căn hộ dịch vụ & nhà nguyên căn phố cổ">
-<meta property="og:description" content="Căn hộ dịch vụ và nhà nguyên căn tại phố cổ Hà Nội, gần Hồ Gươm.">
+<meta property="og:title" content="Unison Residences - The Harmony Hà Nội | Trang chính thức">
+<meta property="og:description" content="Trang chính thức của Unison Residences: căn hộ The Harmony (140 Phó Đức Chính, gần hồ Trúc Bạch) và 4 nhà nguyên căn khu phố cổ Hà Nội. Đặt trực tiếp, không phí đặt phòng.">
 <meta property="og:image" content="https://unisonresidences.com/og-image.jpg">
 <meta property="og:image:secure_url" content="https://unisonresidences.com/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -719,6 +719,7 @@ const WHY=L3([["Có người hỗ trợ","Lễ tân ban ngày và quản lý tr�
 const ICO=['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>','<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3"/>','<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>'];
 
 const GS=Array.from({length:25},(_,i)=>i+1);
+const SEO={"vi":["Unison Residences - The Harmony Hà Nội | Trang chính thức","Trang chính thức của Unison Residences: căn hộ The Harmony (140 Phó Đức Chính, gần hồ Trúc Bạch) và 4 nhà nguyên căn khu phố cổ Hà Nội. Đặt trực tiếp, không phí đặt phòng."],"en":["Unison Residences - The Harmony Hanoi | Official Site","Official site of Unison Residences: The Harmony serviced apartments (140 Pho Duc Chinh, near Truc Bach Lake) and 4 whole houses in the Old Quarter area. Book direct, no booking fee."],"zh":["Unison Residences - The Harmony 河内 | 官方网站","Unison Residences 官方网站：The Harmony 服务式公寓（140 Pho Duc Chinh，近竹帛湖）及河内老城区一带 4 栋整租民宿。直接预订，无预订手续费。"],"zt":["Unison Residences - The Harmony 河內 | 官方網站","Unison Residences 官方網站：The Harmony 服務式公寓（140 Pho Duc Chinh，近竹帛湖）及河內老城區一帶 4 間包棟民宿。直接預訂，免訂房手續費。"]};
 let lang="vi",ZT=false,S={where:"",din:"",dout:"",g:2,house:null,room:null,rate:null};
 const autoLang=()=>{try{const L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]).map(x=>String(x).toLowerCase());for(const x of L){if(/^zh-(tw|hk|mo|hant)/.test(x))return"zt";if(x.startsWith("zh"))return"zh";if(x.startsWith("vi"))return"vi";if(x.startsWith("en"))return"en"}}catch(e){}return"en"};
 try{lang=localStorage.getItem("ulang")||autoLang()}catch(e){lang=autoLang()}
@@ -787,7 +788,7 @@ const nights=()=>Math.max(1,Math.round((new Date(S.dout)-new Date(S.din))/864e5)
 const priceHtml=p=>p?`<small>${t("from")}</small><strong>${fmt(p)} ${t("night")}</strong><small>${GIA?gUpd():t("tax")}</small>`:`<strong style="font-size:17px">${t("contact")}</strong>`;
 
 function applyStatic(){
-  document.documentElement.lang=ZT?"zh-TW":lang==="zh"?"zh-CN":lang;
+  document.documentElement.lang=ZT?"zh-TW":lang==="zh"?"zh-CN":lang;if(/[?&]lang=/.test(location.search)){const h=SEO[ZT?"zt":lang];document.title=h[0];document.querySelector('meta[name="description"]').content=h[1]}
   document.querySelectorAll("[data-t]").forEach(el=>{const k=el.dataset.t;if(!el.dataset.vi)el.dataset.vi=el.textContent;el.textContent=lang==="vi"?el.dataset.vi:(I[lang][k]||el.dataset.vi)});
   document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===(ZT?"zt":lang)));
   const gs=GS.map(n=>`<option value="${n}" ${n==S.g?"selected":""}>${t("guests")(n)}</option>`).join("");
