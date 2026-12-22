@@ -158,7 +158,7 @@ $kx = trim((string)@file_get_contents($KX));
 if ($kx !== '') $kb .= "\n\n" . $kx;
 $today = date('Y-m-d (l)');
 $LN = ['vi' => 'Vietnamese', 'en' => 'English', 'zh' => 'Chinese'];
-if ($ZT) $LN['zh'] = 'Traditional Chinese for Taiwan guests (use Traditional characters and Taiwan wording when replying in Chinese)';
+if ($ZT) $LN['zh'] = 'Traditional Chinese for Taiwan guests (when replying in Chinese use Traditional characters and Taiwan wording: Studio = 套房, 2-bedroom apartment = 兩房公寓, Penthouse = 頂樓套房, m² = 平方公尺, metres = 公尺; to hand off, ask for WhatsApp or email rather than WeChat)';
 $sys = <<<TXT
 You are the booking assistant on the website of Unison Residences in Hanoi. Today is $today (Vietnam time). The website is shown in {$LN[$lang]}.
 
