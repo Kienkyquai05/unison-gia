@@ -25,6 +25,7 @@
 <link rel="alternate" hreflang="vi" href="https://unisonresidences.com/?lang=vi">
 <link rel="alternate" hreflang="en" href="https://unisonresidences.com/?lang=en">
 <link rel="alternate" hreflang="zh-Hans" href="https://unisonresidences.com/?lang=zh">
+<link rel="alternate" hreflang="zh-Hant" href="https://unisonresidences.com/?lang=zt">
 <link rel="alternate" hreflang="x-default" href="https://unisonresidences.com/">
 <style>
 @font-face{font-family:'Montserrat';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/montserrat-vietnamese-400-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
@@ -65,7 +66,9 @@ h1,h2,.hero h1,.dgrid h1{font-weight:400!important;letter-spacing:.005em}
 html:not([lang^=zh]) .btn{text-transform:uppercase;letter-spacing:.08em;font-size:.86em;font-weight:500}
 html[lang^=zh] body{line-height:1.75}
 html[lang^=zh] h1,html[lang^=zh] h2,html[lang^=zh] h3,html[lang^=zh] .serif{font-family:"Cormorant Garamond","Noto Serif SC U","Songti SC","STSong",serif;font-weight:400;letter-spacing:.04em;line-height:1.3}
-html[lang^=zh] .rc h3{font-family:"Noto Serif SC U","Songti SC",serif;font-weight:400;letter-spacing:.03em}
+@font-face{font-family:'Noto Serif TC U';font-style:normal;font-display:swap;font-weight:300 700;src:url(fonts/noto-serif-tc-400-unison.woff2) format('woff2');unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF00-FFEF}
+html[lang=zh-TW] h1,html[lang=zh-TW] h2,html[lang=zh-TW] h3,html[lang=zh-TW] .serif{font-family:"Cormorant Garamond","Noto Serif TC U","Songti TC",serif}
+html[lang^=zh] .rc h3{font-family:"Noto Serif SC U","Songti SC",serif;font-weight:400;letter-spacing:.03em}html[lang=zh-TW] .rc h3{font-family:"Noto Serif TC U","Songti TC",serif}
 html[lang^=zh] p,html[lang^=zh] .ds{letter-spacing:.02em}
 
 /* 12/12: gọn trang danh sách trên điện thoại */
@@ -217,7 +220,7 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
   <div class="wrap">
     <a class="brand" href="#home" aria-label="Unison Residences"><img class="lgh" src="logo-ngang.png?v=2" srcset="logo-ngang.png?v=2 1x, logo-ngang@2.png?v=2 2x" width="429" height="132" alt="Unison Residences"></a>
     <nav class="nav"><a href="#search" data-t="navStay">Nơi ở</a><a href="#home" data-go="story" data-t="navAbout">Về Unison</a><a href="#home" data-go="direct" data-t="navWhy">Đặt trực tiếp</a><a href="#home" data-go="contact" data-t="navContact">Liên hệ</a></nav>
-    <div class="lang" role="group" aria-label="Language"><button data-l="vi" class="on">VI</button><button data-l="en">EN</button><button data-l="zh">中文</button></div>
+    <div class="lang" role="group" aria-label="Language"><button data-l="vi" class="on">VI</button><button data-l="en">EN</button><button data-l="zh">简中</button><button data-l="zt">繁中</button></div>
   </div>
 </header>
 
@@ -699,7 +702,7 @@ function applyRates(){if(!GIA)return;H.forEach(h=>{h.rooms.forEach((r,i)=>{const
 const sdm=x=>{const d=pd(x);return d.getDate()+"/"+(d.getMonth()+1)};
 function fixStay(hid,ri,a,b,ms){const add=(x,k)=>{const d=pd(x);d.setDate(d.getDate()+k);return iso(d)};const tries=[[a,add(a,ms)],[add(b,-ms),b]];
  for(const[x,y]of tries){if(x<iso(new Date()))continue;const g=gRate(hid,ri,x,y);if(g&&g.ok&&g.n>=g.ms)return{a:x,b:y,n:g.n,per:Math.round(g.per/1e4)*1e4,ms}}return null}
-function gUpd(){if(!GIA)return"";const d=new Date(GIA.u);return({vi:"Giá thật, cập nhật ",en:"Live price, updated ",zh:"实时价格，更新于 "})[lang]+d.toLocaleString(lang==="zh"?"zh-CN":lang==="en"?"en-GB":"vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}
+function gUpd(){if(!GIA)return"";const d=new Date(GIA.u);return({vi:"Giá thật, cập nhật ",en:"Live price, updated ",zh:"实时价格，更新于 "})[lang]+d.toLocaleString(ZT?"zh-TW":lang==="zh"?"zh-CN":lang==="en"?"en-GB":"vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}
 fetch("gia.php?v="+Date.now()).then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch("data/gia.json?v="+Date.now()).then(r=>r.ok?r.json():null)).then(j=>{if(j&&j.r){GIA=j;applyRates();if(typeof route==="function")route()}}).catch(()=>{});
 const RK={
 vi:{trip:"Kế hoạch chuyến đi",area:"Ưu tiên khu vực",type:"Loại hình",price:"Phạm vi giá",per:"1 đêm, giá thấp nhất",clr:"Xóa bộ lọc",map:"Xem bản đồ",close:"Đóng",city:"Địa điểm",homes:"Nơi ở của Unison",sort:"Sắp xếp",s_pop:"Phổ biến nhất",s_lo:"Giá thấp đến cao",s_hi:"Giá cao đến thấp",n:n=>n+" lựa chọn",flt:"Lọc",mapB:"Bản đồ",done:"Xem kết quả",none:"Không có nơi ở phù hợp. Thử bỏ bớt bộ lọc.",pmT:"Đặt trực tiếp với Unison",pmP:"Không qua sàn trung gian, có người hỗ trợ bạn suốt kỳ ở.",fit:"PHÙ HỢP:",newB:"Mới",left:n=>"Chỉ còn "+n+" phòng",mnote:"Kéo và phóng to để xem quanh khu",
@@ -716,10 +719,10 @@ const WHY=L3([["Có người hỗ trợ","Lễ tân ban ngày và quản lý tr�
 const ICO=['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>','<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3"/>','<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>'];
 
 const GS=Array.from({length:25},(_,i)=>i+1);
-let lang="vi",S={where:"",din:"",dout:"",g:2,house:null,room:null,rate:null};
-const autoLang=()=>{try{const L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]).map(x=>String(x).toLowerCase());for(const x of L){if(x.startsWith("zh"))return"zh";if(x.startsWith("vi"))return"vi";if(x.startsWith("en"))return"en"}}catch(e){}return"en"};
+let lang="vi",ZT=false,S={where:"",din:"",dout:"",g:2,house:null,room:null,rate:null};
+const autoLang=()=>{try{const L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]).map(x=>String(x).toLowerCase());for(const x of L){if(/^zh-(tw|hk|mo|hant)/.test(x))return"zt";if(x.startsWith("zh"))return"zh";if(x.startsWith("vi"))return"vi";if(x.startsWith("en"))return"en"}}catch(e){}return"en"};
 try{lang=localStorage.getItem("ulang")||autoLang()}catch(e){lang=autoLang()}
-try{const QL=new URLSearchParams(location.search).get("lang");if(["vi","en","zh"].includes(QL)){lang=QL;const c=document.querySelector('link[rel="canonical"]');if(c)c.href="https://unisonresidences.com/?lang="+QL}}catch(e){}
+try{const QL=new URLSearchParams(location.search).get("lang");if(["vi","en","zh","zt"].includes(QL)){lang=QL;const c=document.querySelector('link[rel="canonical"]');if(c)c.href="https://unisonresidences.com/?lang="+QL}}catch(e){} if(lang==="zt"){lang="zh";ZT=true}
 const $=s=>document.querySelector(s),t=k=>T[lang][k],esc=s=>String(s);
 const fmt=n=>n.toLocaleString("vi-VN");
 const ph=(txt,cls="")=>`<div class="ph ${cls}"><span>${txt}</span></div>`;
@@ -784,9 +787,9 @@ const nights=()=>Math.max(1,Math.round((new Date(S.dout)-new Date(S.din))/864e5)
 const priceHtml=p=>p?`<small>${t("from")}</small><strong>${fmt(p)} ${t("night")}</strong><small>${GIA?gUpd():t("tax")}</small>`:`<strong style="font-size:17px">${t("contact")}</strong>`;
 
 function applyStatic(){
-  document.documentElement.lang=lang==="zh"?"zh-CN":lang;
+  document.documentElement.lang=ZT?"zh-TW":lang==="zh"?"zh-CN":lang;
   document.querySelectorAll("[data-t]").forEach(el=>{const k=el.dataset.t;if(!el.dataset.vi)el.dataset.vi=el.textContent;el.textContent=lang==="vi"?el.dataset.vi:(I[lang][k]||el.dataset.vi)});
-  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===(ZT?"zt":lang)));
   const gs=GS.map(n=>`<option value="${n}" ${n==S.g?"selected":""}>${t("guests")(n)}</option>`).join("");
   document.querySelectorAll(".gsel").forEach(x=>x.innerHTML=gs);
   setPick();
@@ -863,10 +866,10 @@ function lfLoad(cb){if(window.L&&L.map)return cb();if(!document.getElementById("
 function mapXY(la,ln){if(!LM)return[-9999,-9999];const p=LM.latLngToContainerPoint([la,ln]);return[p.x,p.y]}
 function zhMapList(){if(selH)closePop();const c=$("#mapc"),ps=filtered().length?filtered():H;c.style.touchAction="auto";c.style.cursor="auto";
   c.innerHTML=`<div class="zhm">${ps.map(h=>`<div class="zr"><div><b>${h.name}</b><small>${h.addr}</small><strong>${fmt(h.price)} đ</strong></div><div class="zl"><a href="https://uri.amap.com/marker?position=${h.lng},${h.lat}&name=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">高德地图 ↗</a><a href="https://api.map.baidu.com/marker?location=${h.lat},${h.lng}&title=${encodeURIComponent(h.name)}&content=${encodeURIComponent(h.addr)}&coord_type=wgs84&output=html" target="_blank" rel="noopener">百度地图 ↗</a><a href="#h-${h.id}">${t("pick")}</a></div></div>`).join("")}</div>`}
-function drawMap(){const c=$("#mapc");if(LM){LM.remove();LM=null}c.style.touchAction="";c.style.cursor="";const mz=document.querySelector(".mzoom");if(mz)mz.style.display=lang==="zh"?"none":"";
-  if(lang==="zh"){zhMapList();return}
+function drawMap(){const c=$("#mapc");if(LM){LM.remove();LM=null}c.style.touchAction="";c.style.cursor="";const mz=document.querySelector(".mzoom");if(mz)mz.style.display=lang==="zh"&&!ZT?"none":"";
+  if(lang==="zh"&&!ZT){zhMapList();return}
   c.innerHTML=`<div id="lmap"></div><div id="mlm"></div><div id="mpins"></div>`;
-  lfLoad(()=>{if(!mapMode||lang==="zh"||!$("#lmap")||LM)return;
+  lfLoad(()=>{if(!mapMode||(lang==="zh"&&!ZT)||!$("#lmap")||LM)return;
     LM=L.map("lmap",{zoomControl:false,minZoom:12,maxZoom:19});LM.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(LM);
     const ps=filtered().length?filtered():H;LM.fitBounds(ps.map(h=>[h.lat,h.lng]),{padding:[70,70],maxZoom:16});
@@ -894,7 +897,7 @@ function house(id){
  const two=h.id==="harmony"&&i>=3;const one=s=>`<img src="${s}s.webp" alt="${r.n[lang]}" loading="lazy">`;
  return `<div class="ph has rimg${two?" two":""}" data-rm="${i}">${two?`<div class="dup">${one(i===4?PH[0]:TP[0])}${one(ST[0])}</div>`:one(L[0])}<span class="cnt">${L.length} ${t("photos")}</span></div>`})()}<div class="b"><h3 class="rmt" data-rm="${i}">${r.n[lang]}</h3><div class="meta">${r.m?`<span>${r.m} m²</span>`:""}<span>${r.bed[lang]}</span>${r.g?`<span>${t("guests")(r.gs?r.gs+"–"+r.g:r.g)}</span>`:""}</div><div class="ams">${r.f[lang].map(a=>`<span>${a}</span>`).join("")}</div><div class="pr"><div>${r.so?`<strong style="font-size:16px;color:#a3472a">${({vi:"Hết phòng ngày bạn chọn",en:"Sold out for your dates",zh:"所选日期已满房"})[lang]}</strong><br><small>${({vi:"Thử đổi ngày khác",en:"Try other dates",zh:"请尝试其他日期"})[lang]}</small>`:priceHtml(r.p)}${r.ms?`<br><small style="color:#a3472a">${({vi:"Tối thiểu "+r.ms+" đêm",en:"Minimum "+r.ms+" nights",zh:"最少 "+r.ms+" 晚"})[lang]}</small>`:""}</div><button class="btn ghost" data-rt="${i}">${t("see")}</button></div>${r.so?"":prmBox(0)}</div>
    <div class="rates" id="rt${i}">${[["flex","flexP",1]].map(([a,b,k])=>`<div class="rate"><div><h4>${t(a)}</h4><p>${t(b)}</p></div><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${r.p&&!r.so?`<strong style="color:var(--br);font-size:20px;white-space:nowrap">${fmt(Math.round(r.p*k/1e4)*1e4)} ${t("night")}</strong>`:""}${r.so||r.ms?"":`<a class="btn" style="text-decoration:none" href="#request" data-room="${i}" data-rate="${a}">${K("book")}</a>`}</div></div>`).join("")}</div></div>`).join("")}</section>
-  <section id="d-loc" style="padding:30px 0 60px"><h2 style="font-size:36px;margin-bottom:16px">${t("near")}</h2><div class="near">${h.near.map(n=>`<div>${nb(n)}</div>`).join("")}</div><div class="hmap">${lang==="zh"?`<div class="mcn"><b>${h.addr}</b><span>${h.lat}, ${h.lng}</span></div>`:`<iframe src="https://maps.google.com/maps?q=${h.lat},${h.lng}&z=16&hl=${lang}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${t("map")}"></iframe>`}<div class="mlinks">${lang==="zh"?`<a href="https://uri.amap.com/marker?position=${h.lng},${h.lat}&name=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">高德地图 ↗</a><a href="https://api.map.baidu.com/marker?location=${h.lat},${h.lng}&title=${encodeURIComponent(h.name)}&content=${encodeURIComponent(h.addr)}&coord_type=wgs84&output=html" target="_blank" rel="noopener">百度地图 ↗</a><a href="https://maps.apple.com/?ll=${h.lat},${h.lng}&q=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">Apple 地图 ↗</a>`:`<a href="https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}" target="_blank" rel="noopener">Google Maps ↗</a><a href="https://maps.apple.com/?ll=${h.lat},${h.lng}&q=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">Apple Maps ↗</a><a href="https://uri.amap.com/marker?position=${h.lng},${h.lat}&name=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">Amap ↗</a>`}</div></div></section>`;
+  <section id="d-loc" style="padding:30px 0 60px"><h2 style="font-size:36px;margin-bottom:16px">${t("near")}</h2><div class="near">${h.near.map(n=>`<div>${nb(n)}</div>`).join("")}</div><div class="hmap">${lang==="zh"&&!ZT?`<div class="mcn"><b>${h.addr}</b><span>${h.lat}, ${h.lng}</span></div>`:`<iframe src="https://maps.google.com/maps?q=${h.lat},${h.lng}&z=16&hl=${ZT?"zh-TW":lang}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${t("map")}"></iframe>`}<div class="mlinks">${lang==="zh"&&!ZT?`<a href="https://uri.amap.com/marker?position=${h.lng},${h.lat}&name=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">高德地图 ↗</a><a href="https://api.map.baidu.com/marker?location=${h.lat},${h.lng}&title=${encodeURIComponent(h.name)}&content=${encodeURIComponent(h.addr)}&coord_type=wgs84&output=html" target="_blank" rel="noopener">百度地图 ↗</a><a href="https://maps.apple.com/?ll=${h.lat},${h.lng}&q=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">Apple 地图 ↗</a>`:`<a href="https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}" target="_blank" rel="noopener">Google Maps ↗</a><a href="https://maps.apple.com/?ll=${h.lat},${h.lng}&q=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">Apple Maps ↗</a><a href="https://uri.amap.com/marker?position=${h.lng},${h.lat}&name=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">Amap ↗</a>`}</div></div></section>`;
 }
 const CK={
 vi:{book:"Yêu cầu đặt phòng",s1:"Thông tin khách hàng",s2:"Thông tin thanh toán",s3:"Xác nhận đặt phòng",t1:"Hoàn tất đặt phòng của bạn",t1p:"Kiểm tra lại thông tin, chỉ vài bước nữa là xong.",for:"Tôi đang đặt phòng cho",me:"Bản thân",other:"Người khác",ci:"Thông tin liên hệ",cip:"Điền đủ thông tin để nhận xác nhận đặt phòng qua email.",fn:"Tên đệm và tên",ln:"Họ",fnh:"Họ tên đầy đủ như trên CCCD hoặc hộ chiếu, không viết tắt.",em:"Địa chỉ email",emh:"Xác nhận đặt phòng và hóa đơn sẽ được gửi về email này.",ph:"Số điện thoại",msg:"Nhắn tin nhanh qua (không bắt buộc)",msgId:"Số Zalo / WhatsApp / WeChat ID",gname:"Họ tên khách lưu trú",sr:"Yêu cầu đặc biệt hoặc xuất hóa đơn VAT",srp:"Unison sẽ cố gắng đáp ứng, tùy tình trạng thực tế khi nhận phòng. Với hóa đơn VAT, ghi tên công ty, mã số thuế và địa chỉ.",cont:"Tiếp tục thanh toán",terms:"Bằng việc tiếp tục, bạn đồng ý với Điều khoản và Chính sách bảo mật của Unison Residences.",pmT:"Bạn muốn thanh toán bằng phương thức nào?",
@@ -972,7 +975,7 @@ let RQ_T0=0;
 const KD_N={wa:"WhatsApp",za:"Zalo",wc:"WeChat 微信",em:"Email"};
 const KD_ORD={zh:["wc","wa","em","za"],en:["wa","em","wc","za"],vi:["za","wa","em","wc"]};
 const CC=[["86","🇨🇳"],["886","🇹🇼"],["852","🇭🇰"],["853","🇲🇴"],["84","🇻🇳"],["65","🇸🇬"],["60","🇲🇾"],["66","🇹🇭"],["82","🇰🇷"],["81","🇯🇵"],["63","🇵🇭"],["62","🇮🇩"],["91","🇮🇳"],["61","🇦🇺"],["64","🇳🇿"],["1","🇺🇸"],["44","🇬🇧"],["33","🇫🇷"],["49","🇩🇪"],["39","🇮🇹"],["34","🇪🇸"],["31","🇳🇱"],["7","🇷🇺"],["971","🇦🇪"],["0","🌐"]];
-function ccGuess(kd){if(kd==="za")return"84";const L=(navigator.language||"").toLowerCase(),R={tw:"886",hk:"852",mo:"853",cn:"86",sg:"65",my:"60",us:"1",ca:"1",gb:"44",au:"61",nz:"64",in:"91",ph:"63",fr:"33",de:"49",it:"39",es:"34",nl:"31",ru:"7",kr:"82",jp:"81",th:"66",id:"62",vn:"84",ae:"971"};const rg=L.split("-")[1]||"";if(R[rg])return R[rg];if(L.startsWith("zh"))return"86";if(L.startsWith("vi"))return"84";if(L.startsWith("ko"))return"82";if(L.startsWith("ja"))return"81";if(L.startsWith("th"))return"66";if(L.startsWith("fr"))return"33";if(L.startsWith("de"))return"49";if(L.startsWith("ru"))return"7";return lang==="vi"?"84":lang==="zh"?"86":"1"}
+function ccGuess(kd){if(kd==="za")return"84";const L=(navigator.language||"").toLowerCase(),R={tw:"886",hk:"852",mo:"853",cn:"86",sg:"65",my:"60",us:"1",ca:"1",gb:"44",au:"61",nz:"64",in:"91",ph:"63",fr:"33",de:"49",it:"39",es:"34",nl:"31",ru:"7",kr:"82",jp:"81",th:"66",id:"62",vn:"84",ae:"971"};const rg=L.split("-")[1]||"";if(R[rg])return R[rg];if(L.startsWith("zh"))return"86";if(L.startsWith("vi"))return"84";if(L.startsWith("ko"))return"82";if(L.startsWith("ja"))return"81";if(L.startsWith("th"))return"66";if(L.startsWith("fr"))return"33";if(L.startsWith("de"))return"49";if(L.startsWith("ru"))return"7";return lang==="vi"?"84":ZT?"886":lang==="zh"?"86":"1"}
 const FE={vi:{nm:"Vui lòng nhập tên thật (ít nhất 2 chữ cái).",ph:"Số điện thoại chưa đúng. Kiểm tra lại mã nước và số.",em:"Email chưa đúng, ví dụ: ten@gmail.com",wc:"WeChat ID chưa đúng (6–20 ký tự, bắt đầu bằng chữ cái) – hoặc nhập số điện thoại đăng ký WeChat.",cc:"Nhập mã nước, ví dụ +61",fast:"Vui lòng thử lại sau vài giây."},
 en:{nm:"Please enter your real name (at least 2 letters).",ph:"This phone number doesn't look right. Check the country code and number.",em:"Please enter a valid email, e.g. name@gmail.com",wc:"WeChat ID looks wrong (6–20 characters, starting with a letter) – or enter the phone number linked to your WeChat.",cc:"Enter your country code, e.g. +61",fast:"Please try again in a few seconds."},
 zh:{nm:"请填写真实姓名（至少2个字）。",ph:"手机号码格式不正确，请检查国家/地区区号和号码。",em:"邮箱格式不正确，例如 name@qq.com",wc:"微信号格式不正确（6–20位，以字母开头），也可填写绑定微信的手机号。",cc:"请填写区号，例如 +61",fast:"请稍后几秒再试。"}};
@@ -991,18 +994,18 @@ document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#rq
 function openRq(){const q=RQ[lang],f=RF[lang],{h,r,per,n,tot}=bk();let m=$("#rqm");if(!m){m=document.createElement("div");m.id="rqm";document.body.appendChild(m)}
  const wa=`<a href="https://wa.me/84938936253?text=${encodeURIComponent(rqText())}" target="_blank" rel="noopener" data-chn="WhatsApp"><i style="background:#25D366">WA</i><span>${q.wa}<small>${q.waS}</small></span></a>`;
  const za=`<a href="https://zalo.me/0938936253" target="_blank" rel="noopener" data-rqcp data-chn="Zalo"><i style="background:#0068FF">Zalo</i><span>${q.za}<small>${q.zaS}</small></span></a>`;
- const wcInline=!MOB&&lang==="zh";
+ const wcInline=!MOB&&lang==="zh"&&!ZT;
  const wc=wcInline?`<div class="wcq"><img src="img/wechat-qr.webp" alt="WeChat QR" width="132" height="132"><div><b><i style="background:#07C160">微信</i> ${q.wc}</b><small>用手机打开微信 → 扫一扫 → 扫描左侧二维码，添加后直接发消息。</small><small>ID: <b>Minhtran301</b> <button type="button" data-wxid class="lnk">${WX.zh.id}</button></small></div></div>`
    :`<button type="button" data-rqwc data-rqcp data-chn="WeChat"><i style="background:#07C160">微信</i><span>${q.wc}<small>${q.wcS}</small></span></button><div id="rqWc" style="display:none;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px"><img src="img/wechat-qr.webp" alt="WeChat QR" style="width:200px;height:200px">${wxBox(1)}</div>`;
  const tg=`<a href="https://t.me/kienkyquai05" target="_blank" rel="noopener" data-rqcp data-chn="Telegram"><i style="background:#229ED9">TG</i><span>${q.tg}<small>${q.tgS}</small></span></a>`;
  const call=`<a href="tel:+84938936253" data-chn="Gọi điện"><i style="background:#9a6b45">☎</i><span>${q.call}<small>+84 938 936 253</small></span></a>`;
  const cp=`<button type="button" data-rqcp><i style="background:#6b6b6b">⧉</i><span>${f.cpOnly}<small>${q.cpS}</small></span></button>`;
- const main=lang==="zh"?[wc,wa]:lang==="vi"?[za,wa]:[wa,wc];
- const other=lang==="zh"?[za,tg,call,cp]:lang==="vi"?[wc,tg,call,cp]:[za,tg,call,cp];
+ const main=lang==="zh"&&!ZT?[wc,wa]:lang==="vi"?[za,wa]:[wa,wc];
+ const other=lang==="zh"&&!ZT?[za,tg,call,cp]:lang==="vi"?[wc,tg,call,cp]:[za,tg,call,cp];
  m.innerHTML=`<div class="bx" role="dialog" aria-modal="true"><button class="x" data-rqx aria-label="Close">✕</button><h3>${q.t}</h3>
  <div class="sum"><b>${h.name}</b> · ${r.n[lang]}<br>${fmtS(S.din)} → ${fmtS(S.dout)} · ${t("nights")(n)} · ${t("guests")(S.g)}<br><b>${fmt(tot)} ${t("night").split("/")[0].trim()}</b> <span style="color:var(--mute)">(${fmt(per)} ${t("night")})</span><div class="pm">🎁 ${PRM[lang].c} ${PRM[lang].cs}</div></div>
  <p class="fast">${f.fast}</p>
- <form id="rqF" class="rqf" novalidate><b>${f.fT}</b><input name="nm" autocomplete="name" placeholder="${f.nm}" maxlength="80"><p class="fe" data-fe="nm"></p><span class="kdl">${f.via}</span><div class="kd">${KD_ORD[lang].map((k,i)=>`<label><input type="radio" name="kd" value="${k}"${i?"":" checked"}><span>${KD_N[k]}</span></label>`).join("")}</div><div class="ctr"><select name="cc" aria-label="Country code">${CC.map(c=>`<option value="${c[0]}">${c[1]} +${c[0]}</option>`).join("")}</select><input name="ct" maxlength="120"></div><p class="fe" data-fe="ct"></p><input name="nt" placeholder="${f.nt}" maxlength="300"><input name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><button type="submit" class="btn">${f.send}</button><small>${f.priv}</small><p class="msg" id="rqFm"></p></form>
+ <form id="rqF" class="rqf" novalidate><b>${f.fT}</b><input name="nm" autocomplete="name" placeholder="${f.nm}" maxlength="80"><p class="fe" data-fe="nm"></p><span class="kdl">${f.via}</span><div class="kd">${KD_ORD[ZT?"en":lang].map((k,i)=>`<label><input type="radio" name="kd" value="${k}"${i?"":" checked"}><span>${KD_N[k]}</span></label>`).join("")}</div><div class="ctr"><select name="cc" aria-label="Country code">${CC.map(c=>`<option value="${c[0]}">${c[1]} +${c[0]}</option>`).join("")}</select><input name="ct" maxlength="120"></div><p class="fe" data-fe="ct"></p><input name="nt" placeholder="${f.nt}" maxlength="300"><input name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><button type="submit" class="btn">${f.send}</button><small>${f.priv}</small><p class="msg" id="rqFm"></p></form>
  <p class="orl"><span>${f.or}</span></p>
  <div class="ch">${main.join("")}</div>
  <details class="more"><summary>${f.more}</summary><div class="ch">${other.join("")}</div></details>
@@ -1131,7 +1134,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#calX")||e.target.clo
     if(e.target.closest("#calToday")){const c=new Date();C.view=new Date(c.getFullYear(),c.getMonth(),1);C.a=TODAY;C.b=null;C.mode="out";calDraw()}
     return}
   if(e.target.id==="calBg"){calClose();return}
-  const l=e.target.closest(".lang button");if(l){lang=l.dataset.l;try{localStorage.setItem("ulang",lang)}catch(x){}render();return}
+  const l=e.target.closest(".lang button");if(l){lang=l.dataset.l;try{localStorage.setItem("ulang",lang)}catch(x){}ZT=lang==="zt";if(ZT)lang="zh";render();return}
   const go=e.target.closest("[data-go]");if(go){pendingScroll=go.dataset.go;if(location.hash==="#home"||!location.hash){route()}return}
   if(e.target.closest("[data-go-home]")){location.hash="#home";return}
     const gl=e.target.closest("[data-gal]");if(gl){openGal();return}
@@ -1252,6 +1255,19 @@ render();
 })();
 </script>
 <script src="tk.js?v=3" defer></script>
-<script src="chat.js?v=3" defer></script>
+<script>
+/* Tieng Trung phon the (Dai Loan): doi chu gian the -> phon the + tu ngu Dai Loan khi html lang="zh-TW" */
+(function(){var P="与與专專东東两兩个個为為么麼习習书書于於仅僅从從们們价價优優会會体體侧側关關内內册冊写寫况況准準减減几幾击擊剑劍办辦务務动動区區卧臥卫衛厅廳厨廚县縣发發台台号號后後吗嗎员員团團围圍国國图圖场場垫墊墙牆处處备備复復头頭宝寶实實宽寬对對将將尝嘗尽盡层層属屬带帶帮幫干幹并並应應开開张張录錄态態总總惯慣户戶扫掃护護报報拟擬择擇换換携攜数數断斷无無时時显顯机機条條极極栋棟栏欄树樹桥橋检檢楼樓欢歡气氣沟溝没沒温溫满滿炉爐点點独獨狱獄电電监監码碼确確种種称稱税稅筛篩简簡类類线線细細经經绑綁结結络絡继繼续續维維绿綠编編网網联聯节節苹蘋范範荐薦荫蔭获獲营營装裝观觀规規视視览覽订訂认認让讓议議记記设設证證试試话話询詢该該详詳请請谁誰调調谢謝责責败敗账賬购購贴貼费費赏賞车車转轉辈輩输輸边邊达達过過还還这這迟遲适適选選邮郵采採里裡钟鐘钱錢银銀链鏈锁鎖错錯长長门門闭閉问問间間阳陽际際随隨隐隱静靜页頁顶頂项項须須预預题題额額饰飾馆館驶駛骤驟齐齊龙龍",C={},W=[["聯系","聯繫"],["聯繫","聯絡"],["回復","回覆"],["復制","複製"],["周末","週末"],["每周","每週"],["周一","週一"],["周二","週二"],["周三","週三"],["周四","週四"],["周五","週五"],["周六","週六"],["周日","週日"],["備注","備註"],["烘幹","烘乾"],["信息","資訊"],["網絡","網路"],["網上","線上"],["郵箱","信箱"],["賬","帳"],["粘貼","貼上"],["搜索","搜尋"],["發送","傳送"],["保存","儲存"],["添加","新增"],["視頻","影片"],["質量","品質"],["默認","預設"],["設置","設定"],["出租車","計程車"],["打車","叫車"],["屏幕","螢幕"],["鏈接","連結"],["空調","冷氣"],["衛生間","浴室"],["電飯鍋","電鍋"],["軟件","軟體"],["數據","資料"],["通過","透過"],["消息","訊息"],["點擊","點選"],["支持","支援"],["借記卡","金融卡"],["相冊","相簿"],["前台","櫃檯"],["平方米","平方公尺"],["米","公尺"],["開間","套房"],["兩居室","兩房"],["手機號碼","手機號"],["手機號","手機號碼"],["網關","閘道"],["應用","App"],["實時","即時"]],i;for(i=0;i<P.length;i+=2)C[P[i]]=P[i+1];
+function cv(s,full){var o="",k,c;for(k=0;k<s.length;k++){c=s[k];o+=C[c]||c}if(full)for(k=0;k<W.length;k++)o=o.split(W[k][0]).join(W[k][1]);return o}
+var H=/[\u3400-\u9fff]/,A=["placeholder","title","aria-label","alt"];
+function on(){return document.documentElement.lang==="zh-TW"}
+function txt(n){var p=n.parentNode;if(!p||!H.test(n.nodeValue))return;if(!p.closest||p.closest(".lang,script,style,textarea,.um.u"))return;var full=!p.closest(".um");var v=cv(n.nodeValue,full);if(v!==n.nodeValue)n.nodeValue=v}
+function el(e){for(var j=0;j<A.length;j++){var a=e.getAttribute&&e.getAttribute(A[j]);if(a&&H.test(a)){var v=cv(a,true);if(v!==a)e.setAttribute(A[j],v)}}}
+function walk(r){if(!r)return;if(r.nodeType===3){txt(r);return}if(r.nodeType!==1&&r.nodeType!==9)return;if(r.nodeType===1)el(r);var w=document.createTreeWalker(r,5),n;while(n=w.nextNode()){if(n.nodeType===3)txt(n);else el(n)}}
+function all(){if(on()){walk(document.head.querySelector("title"));walk(document.body)}}
+new MutationObserver(function(ms){var x=0;for(var k=0;k<ms.length;k++){var m=ms[k];if(m.target===document.documentElement&&m.attributeName==="lang"){x=1;break}}if(!on())return;if(x){all();return}for(k=0;k<ms.length;k++){m=ms[k];if(m.type==="childList")for(var j=0;j<m.addedNodes.length;j++)walk(m.addedNodes[j]);else if(m.type==="characterData")txt(m.target);else el(m.target)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["lang"].concat(A)});
+if(document.readyState!=="loading")all();else document.addEventListener("DOMContentLoaded",all);window.zhTW=cv})();
+</script>
+<script src="chat.js?v=4" defer></script>
 </body>
 </html>

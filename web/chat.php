@@ -10,7 +10,8 @@ $PRIV = dirname(__DIR__) . '/unison-private';
 $MODEL = 'qwen3.8-flash';            // đổi sang 'qwen3.7-plus' nếu muốn trả lời khéo hơn
 $in = json_decode(file_get_contents('php://input'), true);
 if (!is_array($in) || empty($in['m']) || !is_array($in['m'])) { http_response_code(400); echo '{"ok":false}'; exit; }
-$lang = in_array($in['lang'] ?? '', ['vi', 'en', 'zh'], true) ? $in['lang'] : 'en';
+$ZT = (($in['lang'] ?? '') === 'zt');   // tiếng Trung phồn thể (Đài Loan)
+$lang = $ZT ? 'zh' : (in_array($in['lang'] ?? '', ['vi', 'en', 'zh'], true) ? $in['lang'] : 'en');
 $sid = preg_replace('/[^a-z0-9]/', '', strtolower((string)($in['sid'] ?? ''))) ?: 'x';
 $sid = substr($sid, 0, 16);
 $TP = trim((string)@file_get_contents($PRIV . '/thi-prefix.txt'));   // mã phiên thi thử (bí mật, nằm ngoài kho)
@@ -157,6 +158,7 @@ $kx = trim((string)@file_get_contents($KX));
 if ($kx !== '') $kb .= "\n\n" . $kx;
 $today = date('Y-m-d (l)');
 $LN = ['vi' => 'Vietnamese', 'en' => 'English', 'zh' => 'Chinese'];
+if ($ZT) $LN['zh'] = 'Traditional Chinese for Taiwan guests (use Traditional characters and Taiwan wording when replying in Chinese)';
 $sys = <<<TXT
 You are the booking assistant on the website of Unison Residences in Hanoi. Today is $today (Vietnam time). The website is shown in {$LN[$lang]}.
 
@@ -273,6 +275,7 @@ $detect = function ($t) {
 $RL = '';
 for ($i = count($hist) - 1; $i >= 0 && $RL === ''; $i--) if ($hist[$i]['role'] === 'user') $RL = $detect($hist[$i]['content']);
 if ($RL === '') $RL = ['vi' => 'Vietnamese', 'en' => 'English', 'zh' => 'Chinese'][$lang];
+if ($ZT && strpos($RL, 'Chinese') === 0) $RL = 'Traditional Chinese (繁體中文, Taiwan wording)';
 $hq = $hist; $hq[count($hq) - 1]['content'] .= "\n\n(Assistant: write your whole reply in $RL.)";
 $messages = array_merge([['role' => 'system', 'content' => $sys]], $hq);
 $handed = false; $tok = 0; $answer = null;
@@ -313,5 +316,5 @@ if (strpos($RL, 'Vietnamese') === false) { $answer = preg_replace('/^\s*Dạ[,.]
 $answer = strtr($answer, ['Phố Đức Chính' => 'Phó Đức Chính', 'chưa có phí đặt phòng' => 'không có phí đặt phòng', 'Gam Cau' => 'Gam Cau']);   // sửa lỗi chính tả tên nhà hay gặp
 if (strpos($RL, 'Vietnamese') !== false) $answer = strtr($answer, ['Pho Duc Chinh' => 'Phó Đức Chính', 'Tho Nhuom' => 'Thợ Nhuộm', 'Gam Cau' => 'Gầm Cầu', 'Dong Xuan' => 'Đồng Xuân', 'Ly Nam De' => 'Lý Nam Đế']);   // khách Việt: tên nhà có dấu
 $last = end($hist)['content'];
-@file_put_contents($PRIV . ($TEST ? '/chat-thi.log' : '/chat.log'), date('c') . "\t$sid\t$lang\ttok=$tok\tQ: " . str_replace(["\n", "\t"], ' ', $last) . "\tA: " . str_replace(["\n", "\t"], ' ', $answer) . "\n", FILE_APPEND | LOCK_EX);
+@file_put_contents($PRIV . ($TEST ? '/chat-thi.log' : '/chat.log'), date('c') . "\t$sid\t" . ($ZT ? 'zt' : $lang) . "\ttok=$tok\tQ: " . str_replace(["\n", "\t"], ' ', $last) . "\tA: " . str_replace(["\n", "\t"], ' ', $answer) . "\n", FILE_APPEND | LOCK_EX);
 $out(['ok' => true, 'a' => $answer, 'h' => $handed ? 1 : 0]);

@@ -99,7 +99,7 @@ ${st.m.length < 2 ? `<div class="uq">${t.q.map(x => `<button type="button" data-
     let a = null, h = 0;
     try {
       const r = await fetch("chat.php", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sid: st.sid, lang: L(), m: st.m.slice(-12) }) });
+        body: JSON.stringify({ sid: st.sid, lang: document.documentElement.lang === "zh-TW" ? "zt" : L(), m: st.m.slice(-12) }) });
       const j = await r.json(); a = j.a; h = j.h;
     } catch (e) {}
     busy = false;
