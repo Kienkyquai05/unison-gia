@@ -75,7 +75,9 @@
 #uchat form button{border:0;background:#A8774B;color:#fff;border-radius:50%;width:46px;height:46px;flex:none;display:grid;place-items:center;cursor:pointer}
 #uchat .uf{font-size:11px;line-height:1.45;color:#6B5A49;padding:0 16px 12px;background:#FBF6F0;display:flex;flex-direction:column;gap:4px}
 #uchat .uf a{color:#6B4423;cursor:pointer;text-decoration:underline;white-space:nowrap}
-@media (max-width:520px){#uchat{right:10px;bottom:92px;height:calc(100vh - 110px)}}`;
+@media (max-width:520px),(max-height:560px){#uchat{right:10px;top:10px;bottom:92px;height:auto}#uchat textarea{font-size:16px}}
+@media (max-height:560px){#uchat{bottom:10px}#uchat .uq{flex-wrap:nowrap;overflow-x:auto}#uchat .uq button{flex:none}#uchat .uh{padding-top:8px;padding-bottom:8px}}
+#uchat.kb{top:var(--kt);bottom:auto;height:var(--kh)}#uchat.kb .uq,#uchat.kb .uf{display:none}`;
   const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
   const box = document.createElement("div"); box.id = "uchat"; box.setAttribute("role", "dialog"); document.body.appendChild(box);
 
@@ -90,6 +92,15 @@ ${st.m.length < 2 ? `<div class="uq">${t.q.map(x => `<button type="button" data-
 <div class="uf"><span>${t.note}</span><span><a data-d>${t.direct}</a> · <a data-r>${t.reset}</a></span></div>`;
     const b = box.querySelector("#ucb"); b.scrollTop = b.scrollHeight;
   }
+  /* Điện thoại: khi bàn phím hiện lên thì co khung chat vào phần màn hình còn nhìn thấy */
+  const vv = window.visualViewport;
+  function fit() {
+    const kb = !!vv && box.classList.contains("on") && document.activeElement && document.activeElement.id === "uci" && matchMedia("(pointer:coarse)").matches && vv.scale < 1.1 && document.documentElement.clientHeight - vv.height > 120;
+    if (kb) { box.style.setProperty("--kt", vv.offsetTop + 6 + "px"); box.style.setProperty("--kh", vv.height - 12 + "px"); }
+    if (kb !== box.classList.contains("kb")) { box.classList.toggle("kb", kb); const b = box.querySelector("#ucb"); if (b) b.scrollTop = b.scrollHeight; }
+  }
+  if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+  box.addEventListener("focusin", () => setTimeout(fit, 300)); box.addEventListener("focusout", () => setTimeout(fit, 100));
   let busy = false;
   async function send(text) {
     text = String(text || "").trim(); if (!text || busy) return;
@@ -105,7 +116,7 @@ ${st.m.length < 2 ? `<div class="uq">${t.q.map(x => `<button type="button" data-
     busy = false;
     st.m.push({ r: "a", t: a || ({ vi: "Mất kết nối, anh/chị thử lại hoặc nhắn WhatsApp +84 938 936 253 nhé.", zh: "网络中断，请重试或通过 WhatsApp +84 938 936 253 联系我们。" }[L()] || "Connection lost – please try again or WhatsApp +84 938 936 253.") });
     if (h) ev("Chuyển nhân viên");
-    save(); draw(); const i = box.querySelector("#uci"); if (i) i.focus();
+    save(); draw(); const i = box.querySelector("#uci"); if (i && matchMedia("(min-width:700px)").matches) i.focus(); fit();
   }
   box.addEventListener("click", e => {
     const q = e.target.closest("[data-q]"); if (q) { send(q.dataset.q); return; }

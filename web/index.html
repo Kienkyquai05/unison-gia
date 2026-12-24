@@ -1286,6 +1286,6 @@ function all(){if(on()){walk(document.head.querySelector("title"));walk(document
 new MutationObserver(function(ms){var x=0;for(var k=0;k<ms.length;k++){var m=ms[k];if(m.target===document.documentElement&&m.attributeName==="lang"){x=1;break}}if(!on())return;if(x){all();return}for(k=0;k<ms.length;k++){m=ms[k];if(m.type==="childList")for(var j=0;j<m.addedNodes.length;j++)walk(m.addedNodes[j]);else if(m.type==="characterData")txt(m.target);else el(m.target)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["lang"].concat(A)});
 if(document.readyState!=="loading")all();else document.addEventListener("DOMContentLoaded",all);window.zhTW=cv})();
 </script>
-<script src="chat.js?v=4" defer></script>
+<script src="chat.js?v=5" defer></script>
 </body>
 </html>
