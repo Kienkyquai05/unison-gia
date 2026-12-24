@@ -96,6 +96,15 @@ for key, r in ROOMS.items():
         notes.append(f"{key} hết phòng cả 180 ngày – kiểm tra OnePMS/PriceLabs")
     out[key] = {"p": p, "a": a, "m": m}
 
+# Nguyên tầng = tổng giá 2 căn lẻ cùng tầng (anh Kiên chốt 24/12/2026, CHỈ áp dụng trên web; PriceLabs/Airbnb giữ nguyên)
+GOI = {"harmony:3": ("harmony:1", "harmony:0"), "harmony:4": ("harmony:2", "harmony:0")}
+for g, le in GOI.items():
+    if g in out and all(k in out for k in le):
+        for i in range(DAYS):
+            c = [out[k]["p"][i] for k in le]
+            if all(c):
+                out[g]["p"][i] = sum(c)
+
 if not any(any(v["a"]) for v in out.values()):
     bad.append("tất cả phòng đều báo hết phòng 180 ngày – nghi OnePMS trả sai")
 
