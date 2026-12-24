@@ -77,6 +77,10 @@ function price_check($a, $GIA, $HN, $RN) {
   if (!$ci || !$co || $co <= $ci) return ['error' => 'need valid checkin and checkout dates (YYYY-MM-DD), checkout after checkin'];
   if (!$GIA || empty($GIA['r'][$h . ':' . $ri])) return ['error' => 'price data unavailable – hand off to staff'];
   $R = $GIA['r'][$h . ':' . $ri];
+  $Q = !empty($R['q']) ? $R['q'] : [$R['p']]; $gb = (int)($R['b'] ?? 1); $fee = (int)($R['f'] ?? 0);
+  $byG = count($Q) > 1; $gmax = $byG ? $gb + count($Q) - 1 : 0; $gs = (int)($a['guests'] ?? 0);
+  if ($byG && $gs > $gmax) return ['error' => "this room takes at most $gmax guests; suggest a bigger option (or several units, splitting the group)"];
+  $gk = $byG ? max(0, $gs - $gb) : 0; $gTot = array_fill(0, count($Q), 0);
   $s = strtotime($GIA['s']);
   $i0 = (int)round(($ci - $s) / 86400); $i1 = (int)round(($co - $s) / 86400);
   $yr = '';
@@ -88,7 +92,7 @@ function price_check($a, $GIA, $HN, $RN) {
   if ($i1 > count($R['p'])) return ['error' => 'dates too far ahead: the website only has prices up to ' . date('Y-m-d', $s + (count($R['p']) - 1) * 86400) . '. Tell the guest this and offer to pass the request to staff.'];
   $tot = 0; $nights = []; $ok = true;
   for ($i = $i0; $i < $i1; $i++) {
-    $p = (int)$R['p'][$i]; $av = (int)$R['a'][$i];
+    $p = (int)$Q[$gk][$i]; foreach ($Q as $qk => $qv) $gTot[$qk] += (int)$qv[$i]; $av = (int)$R['a'][$i];
     $tot += $p; if ($av <= 0) $ok = false;
     $nights[] = ['date' => date('Y-m-d', $s + $i * 86400), 'price_vnd' => $p, 'units_free' => $av];
   }
@@ -96,10 +100,12 @@ function price_check($a, $GIA, $HN, $RN) {
   return [
     'place' => $HN[$h], 'room' => $RN[$h][$ri] ?? 'Whole house', 'checkin' => date('Y-m-d', $ci), 'checkout' => date('Y-m-d', $co),
     'nights' => $n, 'available' => $ok, 'min_nights' => $ms, 'meets_min_nights' => $n >= $ms,
-    'total_vnd' => $tot, 'avg_per_night_vnd' => (int)round($tot / max(1, $n)),
+    'guests' => $gs ?: 'not given', 'cleaning_fee_vnd_once_per_stay' => $fee, 'total_vnd' => $tot + $fee,
+    'total_by_guest_count' => $byG ? array_combine(array_map(fn($k) => $k ? ($gb + $k) . ' guests' : ($gb > 1 ? "1-$gb guests" : '1 guest'), array_keys($Q)), $gTot) : 'same price for any number of guests up to the maximum',
+     'avg_per_night_vnd' => (int)round($tot / max(1, $n)),
     'per_night' => count($nights) <= 14 ? $nights : null,
     'units_note' => 'All prices are for ONE unit (one apartment, studio or whole house). For several units multiply the price; check units_free.',
-    'note' => ($ok ? 'Website price, taxes & fees included. Quote it exactly. No discounts may be offered by the assistant.' : 'NOT available for all these nights – do not quote the total; suggest other dates or rooms.') . ($yr ? ' ' . $yr : ''),
+    'note' => ($ok ? 'Website price, taxes & fees included. Quote total_vnd exactly.' . ($fee ? ' total_vnd ALREADY includes the one-off cleaning fee; mention that fee to the guest.' : '') . ($byG && !$gs ? ' Guest count not given: say which guest count the price is for, or ask.' : '') . ' No discounts may be offered by the assistant.' : 'NOT available for all these nights – do not quote the total; suggest other dates or rooms.') . ($yr ? ' ' . $yr : ''),
   ];
 }
 
@@ -170,13 +176,13 @@ ONLY WHEN THE GUEST WRITES VIETNAMESE: always address the guest as "anh/chị" a
 
 WHAT YOU DO:
 1. Answer questions about the 5 places, rooms, amenities, location and policies – ONLY from the FACT SHEET below.
-2. Give prices and availability – ONLY by calling the tool check_price. Never guess or remember a price. Ask for check-in/check-out dates and number of guests if missing. If the year is not given, assume the next upcoming date: any month/day that is already past this year means NEXT year (e.g. if today is in December and the guest says "2–6 April", that is April of next year). Never tell the guest their dates are in the past unless the full date with year is before today; just call check_price with the next upcoming date.
+2. Give prices and availability – ONLY by calling the tool check_price. Never guess or remember a price. Ask for check-in/check-out dates and number of guests if missing (at The Harmony the price depends on the number of guests, so always pass guests). If the year is not given, assume the next upcoming date: any month/day that is already past this year means NEXT year (e.g. if today is in December and the guest says "2–6 April", that is April of next year). Never tell the guest their dates are in the past unless the full date with year is before today; just call check_price with the next upcoming date.
 3. Help the guest choose a place, based on group size, budget, lift, Train Street, quiet area etc. Recommend 1–2 options and say why.
 
 STRICT RULES:
 - EMERGENCY (fire, smoke, gas, injury, danger): FIRST tell the guest to get out by the stairs (not the lift) and call 114 for fire or 115 for an ambulance right away, THEN call our staff at +84 938 936 253. Keep it to 3–5 short lines. Do not ask for a name first.
 - Prices exist only up to $LASTP. If the guest asks for dates (or a month) after that, say so straight away and offer to pass the request to staff; do not ask for exact dates first.
-- Extra mattress/bed: free, but always mention the maximum number of guests of that room.
+- Extra mattress/bed: the bed itself is free (at The Harmony the room price depends on the number of guests), but always mention the maximum number of guests of that room.
 - Dates: NEVER tell the guest a date has passed and never ask which year – just call check_price with the dates; the tool works out the right (upcoming) year and tells you.
 - If check_price says available=false, do NOT quote a total price; say those dates are not available and offer alternatives.
 - Never offer to "hold"/"giữ" a room or "giữ lịch"; when asking for a contact say staff will confirm. Never claim the website has "the best price" or compare with Airbnb/Booking/Trip prices; you may only say website prices include taxes and fees and there is no booking fee.
@@ -224,7 +230,8 @@ $tools = [
       'room' => ['type' => 'integer', 'description' => 'Room index for harmony: 0 Studio, 1 Two-bedroom, 2 Penthouse, 3 Whole floor 2-6, 4 Whole 7th floor. Use 0 for whole houses.'],
       'checkin' => ['type' => 'string', 'description' => 'YYYY-MM-DD'],
       'checkout' => ['type' => 'string', 'description' => 'YYYY-MM-DD'],
-    ], 'required' => ['house', 'room', 'checkin', 'checkout']],
+      'guests' => ['type' => 'integer', 'description' => 'Number of guests staying in this ONE unit (for several units: the guests in each unit). At The Harmony the price depends on it. Use 0 if the guest has not said.'],
+    ], 'required' => ['house', 'room', 'checkin', 'checkout', 'guests']],
   ]],
   ['type' => 'function', 'function' => [
     'name' => 'request_staff',

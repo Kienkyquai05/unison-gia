@@ -2,7 +2,13 @@
 # Chạy: python3 -I cap_nhat_gia.py <file chuỗi xác thực> <thư mục kết quả PriceLabs> <file cấu hình> <gia.json mới> [gia.json cũ]
 # File cấu hình (riêng tư, KHÔNG để trong kho này) dạng:
 #   {"hotels": {"U": "<hotelID OnePMS>", ...},
-#    "rooms": {"harmony:0": {"lid": "<đuôi listing PriceLabs>", "hotel": "U", "rt": "<roomTypeID OnePMS>", "min": 980000, "max": 2900000, "adj": 1.0}, ...}}
+#    "rooms": {"harmony:0": {"lid": "<đuôi listing PriceLabs>", "hotel": "U", "rt": "<roomTypeID OnePMS>", "min": ..., "max": ..., "ct": {...}}, ...}}
+#   "ct" = công thức giá web (anh Kiên chốt 25/12/2026), G = giá PriceLabs của đêm đó:
+#     căn lẻ:      {"k": hệ số, "c": cộng thêm, "gk": trừ mỗi khách thiếu, "d": đệm, "b": số khách ít nhất, "x": tối đa} -> (G*k + c - gk*khách thiếu)*d
+#     nguyên tầng: {"them": cộng mỗi khách thêm, "b", "x", "le": [2 căn lẻ]} -> G + them*khách thêm, không cao hơn tổng 2 căn lẻ
+#     nguyên nhà:  {"k", "d", "don": phí dọn 1 lần ở} -> G*k*d mỗi đêm, phí dọn tính riêng
+#   "trip" = [hệ số, cộng thêm] đang cài trên CMS kênh Trip: giá web (đủ khách) thấp hơn giá này thì báo LỖI. Không có "trip" = không kiểm tra.
+# gia.json mỗi phòng: p = giá số khách ít nhất, q = [giá theo từng mức khách], b = số khách mức đầu, f = phí dọn, a = phòng trống, m = số đêm tối thiểu
 # Kết quả: dòng cuối "OK ..." là thành công (có thể kèm các dòng "lưu ý: ..." – vẫn đẩy lên nhưng cần báo).
 # Lỗi nghiêm trọng: thoát với dòng "LỖI: ..." – KHÔNG được đẩy file lên.
 import json, sys, glob, os, time, datetime, urllib.request, urllib.error
@@ -73,37 +79,63 @@ for hk in sorted({r["hotel"] for r in ROOMS.values()}):
 
 # 3) Ghép và kiểm tra
 out, bad = {}, []
+tron = lambda v: round(v / 1000) * 1000
 for key, r in ROOMS.items():
-    P, adj = pl[r["lid"]], float(r.get("adj", 1.0))
-    p, a, m = [], [], []
+    P, ct = pl[r["lid"]], r.get("ct")
+    if not ct:
+        die(f"{key} thiếu công thức giá (ct) trong file cấu hình")
+    G, a, m = [], [], []
     for d in dates:
         x = P.get(d.isoformat())
         if x is None and d == start:
             x = P.get((d + datetime.timedelta(days=1)).isoformat())
         n = avail.get((r["hotel"], r["rt"], d.strftime("%d/%m/%Y")))
-        price = round(x["price"] * adj / 1000) * 1000 if x else 0
-        if adj < 1 and price and price < r["min"]:
-            price = r["min"]
-        p.append(price)
-        a.append(0 if (x is None or n is None or (x.get("unbookable") or 0)) else int(n))
+        G.append(x["price"] if x and x.get("price") and x["price"] > 0 else 0)
+        a.append(0 if (not G[-1] or n is None or (x.get("unbookable") or 0)) else int(n))
         m.append(int(x.get("min_stay") or 1) if x else 1)
-    # giá vô lý trên đêm còn bán
-    lo, hi = 0.7 * r["min"], 2.0 * r["max"]
-    odd = [dates[i].strftime("%d/%m") for i in range(DAYS) if a[i] > 0 and not (lo <= p[i] <= hi)]
+    # giá PriceLabs vô lý trên đêm còn bán
+    lo, hi = 0.7 * r["min"], 1.5 * r["max"]
+    odd = [dates[i].strftime("%d/%m") for i in range(DAYS) if a[i] > 0 and not (lo <= G[i] <= hi)]
     if odd:
         bad.append(f"{key} giá bất thường {len(odd)} đêm (vd {', '.join(odd[:3])}; ngưỡng {lo:,.0f}–{hi:,.0f})")
     if not any(a):
         notes.append(f"{key} hết phòng cả 180 ngày – kiểm tra OnePMS/PriceLabs")
-    out[key] = {"p": p, "a": a, "m": m}
+    v = {}
+    if "le" in ct:
+        q = [[tron(g + ct["them"] * k) if g else 0 for g in G] for k in range(ct["x"] - ct["b"] + 1)]
+    elif "gk" in ct:
+        q = [[tron((g * ct["k"] + ct["c"] - ct["gk"] * (ct["x"] - s)) * ct["d"]) if g else 0 for g in G] for s in range(ct["b"], ct["x"] + 1)]
+    else:
+        q = [[tron(g * ct["k"] * ct["d"]) if g else 0 for g in G]]
+    if r.get("trip"):
+        tk, tc = r["trip"]
+        low = [dates[i].strftime("%d/%m") for i in range(DAYS) if G[i] and q[-1][i] < G[i] * tk + tc]
+        if low:
+            bad.append(f"{key} giá web thấp hơn giá đưa cho Trip {len(low)} đêm (vd {', '.join(low[:3])})")
+    v["p"] = q[0]
+    if len(q) > 1:
+        v["q"], v["b"] = q, ct["b"]
+    if ct.get("don"):
+        v["f"] = int(ct["don"])
+    v["a"], v["m"] = a, m
+    out[key] = v
 
-# Nguyên tầng = tổng giá 2 căn lẻ cùng tầng (anh Kiên chốt 24/12/2026, CHỈ áp dụng trên web; PriceLabs/Airbnb giữ nguyên)
-GOI = {"harmony:3": ("harmony:1", "harmony:0"), "harmony:4": ("harmony:2", "harmony:0")}
-for g, le in GOI.items():
-    if g in out and all(k in out for k in le):
+# Nguyên tầng không bao giờ đắt hơn đặt 2 căn lẻ trên web cho cùng số khách
+def gia_le(key, s, i):
+    v = out[key]
+    return v["q"][max(0, s - v["b"])][i]
+for key, r in ROOMS.items():
+    ct = r["ct"]
+    if "le" not in ct:
+        continue
+    A, B = ct["le"]
+    xa, xb = ROOMS[A]["ct"]["x"], ROOMS[B]["ct"]["x"]
+    for k, row in enumerate(out[key]["q"]):
+        s = ct["b"] + k
         for i in range(DAYS):
-            c = [out[k]["p"][i] for k in le]
-            if all(c):
-                out[g]["p"][i] = sum(c)
+            t = [gia_le(A, j, i) + gia_le(B, s - j, i) for j in range(1, xa + 1) if 1 <= s - j <= xb and gia_le(A, j, i) and gia_le(B, s - j, i)]
+            if row[i] and t and row[i] > min(t):
+                row[i] = min(t)
 
 if not any(any(v["a"]) for v in out.values()):
     bad.append("tất cả phòng đều báo hết phòng 180 ngày – nghi OnePMS trả sai")

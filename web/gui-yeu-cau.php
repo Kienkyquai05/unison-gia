@@ -59,7 +59,7 @@ $txt = "🛎 YÊU CẦU ĐẶT PHÒNG MỚI (web)\n"
   . "🌐 Ngôn ngữ web: $lang\n"
   . "🏠 " . $cut($in['h'] ?? '', 80) . " – " . $cut($in['r'] ?? '', 60) . "\n"
   . "📅 " . $d($in['din'] ?? '') . " → " . $d($in['dout'] ?? '') . " (" . (int)($in['n'] ?? 0) . " đêm) · " . (int)($in['g'] ?? 0) . " khách\n"
-  . "💰 Giá web: " . $f($in['tot'] ?? 0) . " đ (" . $f($in['per'] ?? 0) . " đ/đêm)\n"
+  . "💰 Giá web: " . $f($in['tot'] ?? 0) . " đ (" . $f($in['per'] ?? 0) . " đ/đêm" . ((int)($in['fee'] ?? 0) > 0 ? " + phí dọn " . $f($in['fee']) . " đ" : "") . ")\n"
   . ($nt !== '' ? "📝 Ghi chú: $nt\n" : '')
   . "🕒 " . date('H:i d/m/Y') . "\n"
   . (!empty($in['mt']) ? "📊 Thống kê Matomo: có ghi nhận lượt xem của khách\n" : "📊 Thống kê Matomo: trình duyệt khách chặn thống kê (không xem được hành vi)\n")

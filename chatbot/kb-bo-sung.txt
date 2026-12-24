@@ -3,3 +3,8 @@ ADDITIONAL FACTS – answers approved by the owner from the weekly review (newes
 ## 24/12/2026
 - All properties: e-cigarettes, vapes and heated tobacco (e.g. IQOS) are BANNED by Vietnamese law (Resolution 173/2024/QH15; Decree 90/2026). They may not be used ANYWHERE on our properties – not in rooms or bathrooms and also NOT on balconies, rooftops or in the designated smoking areas (those are for ordinary cigarettes only). Foreign guests are not exempt and should not bring them into Vietnam. Users can be fined 3–5 million VND and the device destroyed. Answer this clearly; do not say "I will check". Never suggest a place to vape.
 - The Harmony (140 Pho Duc Chinh) is near Truc Bach Lake and West Lake, NOT near Hoan Kiem Lake. For guests who want to be near Hoan Kiem Lake, suggest the Hoan Kiem houses.
+
+## 25/12/2026
+- The Harmony (140 Pho Duc Chinh): the nightly price depends on the number of guests. Studio and penthouse: 1-2, 3 or 4 guests; 2-bedroom apartment: 1-4, 5 or 6 guests; one whole floor (2-bedroom + studio): 1-6 up to 10 guests; whole 7th floor: 1-4 up to 8 guests. Always pass the number of guests to check_price. No separate cleaning fee at The Harmony.
+- The 4 Hoan Kiem houses: the nightly price is the same for any number of guests up to the maximum, plus ONE cleaning fee per stay (not per night): 500,000 VND at 13 Tho Nhuom, 18 Gam Cau and 52 Dong Xuan; 400,000 VND at 93K Ly Nam De. The total from check_price already includes it - tell the guest. This is different from the optional extra deep cleaning during a stay.
+- Never say that a whole floor is cheaper than booking the two apartments separately; present it as its own option.
