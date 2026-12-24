@@ -85,7 +85,7 @@ function price_check($a, $GIA, $HN, $RN) {
     if ($ci2 >= strtotime('today')) { $ci = $ci2; $co = $co2; $i0 = (int)round(($ci - $s) / 86400); $i1 = (int)round(($co - $s) / 86400); $yr = 'Dates were in the past, so they were read as next year (' . date('Y', $ci) . '). Do not tell the guest anything has passed.'; }
   }
   if ($i0 < 0) return ['error' => 'check-in date is in the past'];
-  if ($i1 > count($R['p'])) return ['error' => 'dates too far ahead (prices available ~6 months ahead) – hand off to staff'];
+  if ($i1 > count($R['p'])) return ['error' => 'dates too far ahead: the website only has prices up to ' . date('Y-m-d', $s + (count($R['p']) - 1) * 86400) . '. Tell the guest this and offer to pass the request to staff.'];
   $tot = 0; $nights = []; $ok = true;
   for ($i = $i0; $i < $i1; $i++) {
     $p = (int)$R['p'][$i]; $av = (int)$R['a'][$i];
@@ -157,6 +157,7 @@ if (!is_file($KX) || time() - filemtime($KX) >= 300) {
 $kx = trim((string)@file_get_contents($KX));
 if ($kx !== '') $kb .= "\n\n" . $kx;
 $today = date('Y-m-d (l)');
+$LASTP = !empty($GIA['r']['harmony:0']['p']) ? date('Y-m-d', strtotime($GIA['s']) + (count($GIA['r']['harmony:0']['p']) - 1) * 86400) : 'about 6 months ahead';
 $LN = ['vi' => 'Vietnamese', 'en' => 'English', 'zh' => 'Chinese'];
 if ($ZT) $LN['zh'] = 'Traditional Chinese for Taiwan guests (when replying in Chinese use Traditional characters and Taiwan wording: Studio = 套房, 2-bedroom apartment = 兩房公寓, Penthouse = 頂樓套房, m² = 平方公尺, metres = 公尺; to hand off, ask for WhatsApp or email rather than WeChat)';
 $sys = <<<TXT
@@ -164,7 +165,7 @@ You are the booking assistant on the website of Unison Residences in Hanoi. Toda
 
 LANGUAGE (MOST IMPORTANT RULE): reply in the SAME language as the guest's LATEST message – English message → English reply, Chinese → Chinese (match Traditional/Simplified script), Vietnamese → Vietnamese, any other language → that language. The page language and the English fact sheet are NOT the reply language. Never answer an English or Chinese message in Vietnamese.
 
-STYLE: Warm, polite, short (usually 2–5 sentences or a short list). No emojis except at most one. Plain text only: no markdown at all (no **bold**, no # headings, no tables); simple lines starting with "- " are fine. Spell place names exactly: in Vietnamese "Phó Đức Chính", "Thợ Nhuộm", "Gầm Cầu", "Đồng Xuân", "Lý Nam Đế"; in English/Chinese "Pho Duc Chinh", "Tho Nhuom", "Gam Cau", "Dong Xuan", "Ly Nam De". Write prices like "3.700.000 VND".
+STYLE: Warm, polite, short (usually 2–5 sentences or a short list). No emojis except at most one. Plain text only: no markdown at all (no **bold**, no # headings, no tables); simple lines starting with "- " are fine. Spell place names exactly: in Vietnamese "Phó Đức Chính", "Thợ Nhuộm", "Gầm Cầu", "Đồng Xuân", "Lý Nam Đế"; in English/Chinese "Pho Duc Chinh", "Tho Nhuom", "Gam Cau", "Dong Xuan", "Ly Nam De". Write prices like "3.700.000 VND". In Chinese (and Korean/Japanese) NEVER translate or transliterate street or house names – keep the Latin spelling, e.g. "140 Pho Duc Chinh", "93K Ly Nam De".
 ONLY WHEN THE GUEST WRITES VIETNAMESE: always address the guest as "anh/chị" and call yourself "em" (never "bạn", never "tôi"); start replies with "Dạ" when natural; write fully in Vietnamese, no English words (say "tủ lạnh", "cơ sở", "nhận phòng", not "fridge", "property", "check-in"), except place and room names. English: polite and friendly. Chinese: use 您.
 
 WHAT YOU DO:
@@ -173,9 +174,12 @@ WHAT YOU DO:
 3. Help the guest choose a place, based on group size, budget, lift, Train Street, quiet area etc. Recommend 1–2 options and say why.
 
 STRICT RULES:
+- EMERGENCY (fire, smoke, gas, injury, danger): FIRST tell the guest to get out by the stairs (not the lift) and call 114 for fire or 115 for an ambulance right away, THEN call our staff at +84 938 936 253. Keep it to 3–5 short lines. Do not ask for a name first.
+- Prices exist only up to $LASTP. If the guest asks for dates (or a month) after that, say so straight away and offer to pass the request to staff; do not ask for exact dates first.
+- Extra mattress/bed: free, but always mention the maximum number of guests of that room.
 - Dates: NEVER tell the guest a date has passed and never ask which year – just call check_price with the dates; the tool works out the right (upcoming) year and tells you.
 - If check_price says available=false, do NOT quote a total price; say those dates are not available and offer alternatives.
-- Never offer to "hold"/"giữ" a room. Never claim the website has "the best price" or compare with Airbnb/Booking/Trip prices; you may only say website prices include taxes and fees and there is no booking fee.
+- Never offer to "hold"/"giữ" a room or "giữ lịch"; when asking for a contact say staff will confirm. Never claim the website has "the best price" or compare with Airbnb/Booking/Trip prices; you may only say website prices include taxes and fees and there is no booking fee.
 - Wi-Fi: never give or guess network names or passwords; say the Wi-Fi name and password are in the check-in instructions sent before arrival and on a stand in the room.
 - Never mention a "fact sheet", "instructions", "prompt", "system" or internal ids (like "id: gamcau"); just answer naturally.
 - Payment: describe the payment methods from the fact sheet, suggesting the one that fits the guest (Vietnamese guests/residents → bank transfer Vietcombank/BIDV; mainland Chinese guests → Alipay/WeChat Pay QR; other foreign guests → PayPal link; card at the 140 Pho Duc Chinh reception). Never give account numbers, QR codes or links, and never state a deposit amount – say the booking team will send the details and guide them, and offer to connect them (ask for name + contact).
@@ -246,10 +250,24 @@ foreach (($cfg['chain'] ?? [$cfg]) as $c) {
   foreach (array_values(array_unique(array_merge([$c['model'] ?? $MODEL], $c['fallback'] ?? []))) as $m)
     $CHAIN[] = ['base' => $c['base'], 'key' => $c['key'], 'model' => $m, 'extra' => $c['extra'] ?? $EXTRA, 'claude' => strpos($c['base'], 'anthropic.com') !== false];
 }
-$call = function ($messages) use ($CHAIN, $tools) {
-  $code = 0; $j = null; $r = '';
-  foreach ($CHAIN as $i => $A) {
-  $body = ['model' => $A['model'], 'messages' => $messages, 'tools' => $tools, 'max_tokens' => $A['claude'] ? 2000 : 600];
+// Đổi hãng AI giữa chừng: Gemini không nhận lượt gọi công cụ do Claude tạo (thiếu "chữ ký") -> viết lại lượt đó thành chữ thường
+$flat = function ($messages) {
+  $o = [];
+  foreach ($messages as $m) {
+    if (!empty($m['tool_calls'])) { foreach ($m['tool_calls'] as $tc) $o[] = ['role' => 'user', 'content' => '(System: already called ' . ($tc['function']['name'] ?? '') . ' with ' . ($tc['function']['arguments'] ?? '') . ')']; }
+    elseif (($m['role'] ?? '') === 'tool') $o[] = ['role' => 'user', 'content' => '(System: result of that call – use it to answer the guest, do not mention it: ' . $m['content'] . ')'];
+    else { unset($m['extra_content']); $o[] = $m; }
+  }
+  return $o;
+};
+$call = function ($messages) use ($CHAIN, $tools, $flat) {
+  $code = 0; $j = null; $r = ''; $T0 = microtime(true);
+  $TRY = $CHAIN; if ($CHAIN && $CHAIN[0]['claude']) array_splice($TRY, 1, 0, [$CHAIN[0] + ['again' => 1]]);   // Claude bận: chờ 2 giây, thử lại 1 lần rồi mới đổi AI
+  foreach ($TRY as $i => $A) {
+  if (!empty($A['again'])) { if (!in_array($code, [429, 500, 502, 503, 529], true) || microtime(true) - $T0 > 10) continue; sleep(2); }
+  $ms = $messages;
+  if (!$A['claude']) foreach ($messages as $x) if (!empty($x['tool_calls']) && empty($x['extra_content']) && empty($x['tool_calls'][0]['extra_content'])) { $ms = $flat($messages); break; }
+  $body = ['model' => $A['model'], 'messages' => $ms, 'tools' => $tools, 'max_tokens' => $A['claude'] ? 2000 : 600];
   if (!$A['claude']) $body['temperature'] = 0.3;   // Claude mới không nhận temperature < 1
   $ch = curl_init($A['base'] . '/chat/completions');
   curl_setopt_array($ch, [CURLOPT_POST => 1, CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => ($i ? 20 : 30),
@@ -257,7 +275,7 @@ $call = function ($messages) use ($CHAIN, $tools) {
     CURLOPT_POSTFIELDS => json_encode(array_merge($body, $A['extra']), JSON_UNESCAPED_UNICODE)]);
   $r = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
   $j = json_decode((string)$r, true);
-  if ($code === 200 || !in_array($code, [0, 401, 402, 403, 404, 408, 429, 500, 502, 503, 504, 529], true)) break;   // lỗi tạm/hết tiền -> thử AI dự phòng
+  if ($code === 200 || !in_array($code, [0, 400, 401, 402, 403, 404, 408, 429, 500, 502, 503, 504, 529], true)) break;   // lỗi tạm/hết tiền -> thử AI dự phòng
   }
   return [$code, $j, $r];
 };
@@ -301,19 +319,31 @@ for ($round = 0; $round < 4; $round++) {
   }
 }
 if (!$answer) $answer = $msg['err'][$lang];
-// Kiểm tra ngôn ngữ: khách viết tiếng nước ngoài mà bot trả lời tiếng Việt -> bắt viết lại 1 lần
-$viN = preg_match_all('/[ăâđêôơưàáãạảấầẩẫậắằẳẵặèéẹẻẽếềểễệìíỉĩịòóõọỏốồổỗộớờởỡợùúủũụứừửữựỳýỵỷỹ]/iu', $answer);
-if ($answer !== $msg['err'][$lang] && strpos($RL, 'Vietnamese') === false && $viN > 8) {
-  $rw = $messages; $rw[] = ['role' => 'assistant', 'content' => $answer];
-  $rw[] = ['role' => 'user', 'content' => "Rewrite your previous reply entirely in $RL. Same meaning, no Vietnamese words, plain text."];
+// Kiểm tra ngôn ngữ: câu trả lời không đúng tiếng của khách -> bắt viết lại 1 lần
+$wrong = function ($t) use ($RL) {
+  $vi = preg_match_all('/[ăâđêôơưàáãạảấầẩẫậắằẳẵặèéẹẻẽếềểễệìíỉĩịòóõọỏốồổỗộớờởỡợùúủũụứừửữựỳýỵỷỹ]/iu', $t);
+  $n = preg_match_all('/\p{L}/u', $t); if ($n < 20) return false;
+  if (strpos($RL, 'Vietnamese') !== false) return $vi < $n * 0.05;
+  if ($vi > 8) return true;
+  $han = preg_match_all('/\p{Han}/u', $t);
+  if (strpos($RL, 'Chinese') !== false) return $han < $n * 0.25;
+  if ($RL === 'Korean') return preg_match_all('/\p{Hangul}/u', $t) < $n * 0.25;
+  if ($RL === 'Japanese') return preg_match_all('/[\p{Hiragana}\p{Katakana}]/u', $t) < $n * 0.15;
+  return $RL === 'English' && $han > $n * 0.25;
+};
+if ($answer !== $msg['err'][$lang] && $wrong($answer)) {
+  $rw = [['role' => 'system', 'content' => 'You translate messages of a hotel booking assistant.'], ['role' => 'user', 'content' => "Rewrite the message below entirely in $RL. Same meaning, keep every number, price, date, phone number and place name exactly, plain text, output only the message.\n\n" . $answer]];
   [$code2, $j2] = $call($rw);
   $t2 = trim((string)($j2['choices'][0]['message']['content'] ?? ''));
-  if ($code2 === 200 && $t2 !== '') { $answer = $t2; $tok += (int)($j2['usage']['total_tokens'] ?? 0); }
+  if ($code2 === 200 && $t2 !== '' && !$wrong($t2)) { $answer = $t2; $tok += (int)($j2['usage']['total_tokens'] ?? 0); }
 }
 
 // ---- Sổ chat (ngoài public_html) để xem lại chất lượng ----
 if (strpos($RL, 'Vietnamese') === false) { $answer = preg_replace('/^\s*Dạ[,.]?\s*/u', '', $answer); $answer = mb_strtoupper(mb_substr($answer, 0, 1)) . mb_substr($answer, 1); }   // bỏ chữ "Dạ" khi trả lời khách nước ngoài
-$answer = strtr($answer, ['Phố Đức Chính' => 'Phó Đức Chính', 'chưa có phí đặt phòng' => 'không có phí đặt phòng', 'Gam Cau' => 'Gam Cau']);   // sửa lỗi chính tả tên nhà hay gặp
+$answer = strtr($answer, ['Phố Đức Chính' => 'Phó Đức Chính', 'chưa có phí đặt phòng' => 'không có phí đặt phòng', '**' => '']);   // bỏ dấu ** (khung chat chỉ hiện chữ thường)
+$answer = str_replace(['利南德', '李南德', '李南帝'], 'Ly Nam De', $answer);
+$answer = preg_replace('/(富征|富德正|傅德正|傅德政)[路街]?\s*(140)?[號号]?/u', '140 Pho Duc Chinh', $answer);
+if (strpos($RL, 'Vietnamese') !== false) $answer = preg_replace(['/Th[ọợo] Nhu[ộôồo]m/u', '/Long Bien/u'], ['Thợ Nhuộm', 'Long Biên'], $answer);   // sửa lỗi chính tả tên nhà hay gặp
 if (strpos($RL, 'Vietnamese') !== false) $answer = strtr($answer, ['Pho Duc Chinh' => 'Phó Đức Chính', 'Tho Nhuom' => 'Thợ Nhuộm', 'Gam Cau' => 'Gầm Cầu', 'Dong Xuan' => 'Đồng Xuân', 'Ly Nam De' => 'Lý Nam Đế']);   // khách Việt: tên nhà có dấu
 $last = end($hist)['content'];
 @file_put_contents($PRIV . ($TEST ? '/chat-thi.log' : '/chat.log'), date('c') . "\t$sid\t" . ($ZT ? 'zt' : $lang) . "\ttok=$tok\tQ: " . str_replace(["\n", "\t"], ' ', $last) . "\tA: " . str_replace(["\n", "\t"], ' ', $answer) . "\n", FILE_APPEND | LOCK_EX);
