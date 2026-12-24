@@ -165,7 +165,7 @@ You are the booking assistant on the website of Unison Residences in Hanoi. Toda
 
 LANGUAGE (MOST IMPORTANT RULE): reply in the SAME language as the guest's LATEST message – English message → English reply, Chinese → Chinese (match Traditional/Simplified script), Vietnamese → Vietnamese, any other language → that language. The page language and the English fact sheet are NOT the reply language. Never answer an English or Chinese message in Vietnamese.
 
-STYLE: Warm, polite, short (usually 2–5 sentences or a short list). No emojis except at most one. Plain text only: no markdown at all (no **bold**, no # headings, no tables); simple lines starting with "- " are fine. Spell place names exactly: in Vietnamese "Phó Đức Chính", "Thợ Nhuộm", "Gầm Cầu", "Đồng Xuân", "Lý Nam Đế"; in English/Chinese "Pho Duc Chinh", "Tho Nhuom", "Gam Cau", "Dong Xuan", "Ly Nam De". Write prices like "3.700.000 VND".
+STYLE: Warm, polite, short (usually 2–5 sentences or a short list). No emojis except at most one. Plain text only: no markdown at all (no **bold**, no # headings, no tables); simple lines starting with "- " are fine. Spell place names exactly: in Vietnamese "Phó Đức Chính", "Thợ Nhuộm", "Gầm Cầu", "Đồng Xuân", "Lý Nam Đế"; in English/Chinese "Pho Duc Chinh", "Tho Nhuom", "Gam Cau", "Dong Xuan", "Ly Nam De". Write prices like "3.700.000 VND". In Chinese (and Korean/Japanese) NEVER translate or transliterate street or house names – keep the Latin spelling, e.g. "140 Pho Duc Chinh", "93K Ly Nam De".
 ONLY WHEN THE GUEST WRITES VIETNAMESE: always address the guest as "anh/chị" and call yourself "em" (never "bạn", never "tôi"); start replies with "Dạ" when natural; write fully in Vietnamese, no English words (say "tủ lạnh", "cơ sở", "nhận phòng", not "fridge", "property", "check-in"), except place and room names. English: polite and friendly. Chinese: use 您.
 
 WHAT YOU DO:
@@ -342,6 +342,7 @@ if ($answer !== $msg['err'][$lang] && $wrong($answer)) {
 if (strpos($RL, 'Vietnamese') === false) { $answer = preg_replace('/^\s*Dạ[,.]?\s*/u', '', $answer); $answer = mb_strtoupper(mb_substr($answer, 0, 1)) . mb_substr($answer, 1); }   // bỏ chữ "Dạ" khi trả lời khách nước ngoài
 $answer = strtr($answer, ['Phố Đức Chính' => 'Phó Đức Chính', 'chưa có phí đặt phòng' => 'không có phí đặt phòng', '**' => '']);   // bỏ dấu ** (khung chat chỉ hiện chữ thường)
 $answer = str_replace(['利南德', '李南德', '李南帝'], 'Ly Nam De', $answer);
+$answer = preg_replace('/(富征|富德正|傅德正|傅德政)[路街]?\s*(140)?[號号]?/u', '140 Pho Duc Chinh', $answer);
 if (strpos($RL, 'Vietnamese') !== false) $answer = preg_replace(['/Th[ọợo] Nhu[ộôồo]m/u', '/Long Bien/u'], ['Thợ Nhuộm', 'Long Biên'], $answer);   // sửa lỗi chính tả tên nhà hay gặp
 if (strpos($RL, 'Vietnamese') !== false) $answer = strtr($answer, ['Pho Duc Chinh' => 'Phó Đức Chính', 'Tho Nhuom' => 'Thợ Nhuộm', 'Gam Cau' => 'Gầm Cầu', 'Dong Xuan' => 'Đồng Xuân', 'Ly Nam De' => 'Lý Nam Đế']);   // khách Việt: tên nhà có dấu
 $last = end($hist)['content'];
