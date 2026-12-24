@@ -710,10 +710,10 @@ H.forEach(h=>{Object.assign(h,META[h.id]);h.price=Math.min(...h.rooms.map(r=>r.p
 /* Giá thật: data/gia.json (giá PriceLabs + phòng trống OnePMS, tác vụ cập nhật mỗi giờ) */
 let GIA=null;
 const gIdx=x=>Math.round((new Date(x)-new Date(GIA.s))/864e5);
-const gK=(R,g)=>R.q?Math.max(0,Math.min(R.q.length-1,g-(R.b||1))):0;const gP=(R,i)=>R.q?R.q[gK(R,S.g)][i]:R.p[i];
-function gRate(hid,ri,a,b){if(!GIA)return null;const R=GIA.r[hid+":"+ri];if(!R)return null;const i0=gIdx(a),i1=gIdx(b);if(i0<0||i1>R.p.length||i1<=i0)return null;let t=0,ok=true;for(let i=i0;i<i1;i++){t+=gP(R,i);if(!(R.a[i]>0))ok=false}return{per:t/(i1-i0),tot:t+(R.f||0),fee:R.f||0,ok,ms:R.m[i0]||1,n:i1-i0}}
-function gFrom(hid,ri){if(!GIA)return null;const R=GIA.r[hid+":"+ri];if(!R)return null;const o=Math.max(0,gIdx(iso(new Date())));let m=1/0;for(let i=o;i<Math.min(R.p.length,o+60);i++)if(R.a[i]>0&&gP(R,i)<m)m=gP(R,i);return m<1/0?m:null}
-function applyRates(){if(!GIA)return;H.forEach(h=>{h.rooms.forEach((r,i)=>{const g=gRate(h.id,i,S.din,S.dout);r.so=false;r.ms=0;r.alt=null;r.tot=0;const GR=GIA.r[h.id+":"+i]||{};r.fee=GR.f||0;r.gb=GR.q&&GR.q.length>1?GR.b:0;if(g){r.p=Math.round(g.per/1e3)*1e3;r.tot=g.tot;if(!g.ok)r.so=true;else if(g.n<g.ms){r.ms=g.ms;r.alt=fixStay(h.id,i,S.din,S.dout,g.ms)}}else{const f=gFrom(h.id,i);if(f)r.p=Math.round(f/1e3)*1e3}});const v=h.rooms.map((r,i)=>gFrom(h.id,i)).filter(Boolean);if(v.length)h.price=Math.round(Math.min(...v)/1e3)*1e3;h.fee=h.rooms[0].fee;h.tot=0;
+const gK=(R,g)=>R.q?Math.max(0,Math.min(R.q.length-1,g-(R.b||1))):0;const gN=(hid,ri)=>S.rg[hid+":"+ri]||S.g;const gP=(R,i,g)=>R.q?R.q[gK(R,g)][i]:R.p[i];
+function gRate(hid,ri,a,b){if(!GIA)return null;const R=GIA.r[hid+":"+ri];if(!R)return null;const i0=gIdx(a),i1=gIdx(b);if(i0<0||i1>R.p.length||i1<=i0)return null;let t=0,ok=true;for(let i=i0;i<i1;i++){t+=gP(R,i,gN(hid,ri));if(!(R.a[i]>0))ok=false}return{per:t/(i1-i0),tot:t+(R.f||0),fee:R.f||0,ok,ms:R.m[i0]||1,n:i1-i0}}
+function gFrom(hid,ri){if(!GIA)return null;const R=GIA.r[hid+":"+ri];if(!R)return null;const o=Math.max(0,gIdx(iso(new Date())));let m=1/0;for(let i=o;i<Math.min(R.p.length,o+60);i++)if(R.a[i]>0&&gP(R,i,gN(hid,ri))<m)m=gP(R,i,gN(hid,ri));return m<1/0?m:null}
+function applyRates(){if(!GIA)return;H.forEach(h=>{h.rooms.forEach((r,i)=>{const g=gRate(h.id,i,S.din,S.dout);r.so=false;r.ms=0;r.alt=null;r.tot=0;const GR=GIA.r[h.id+":"+i]||{};r.fee=GR.f||0;r.gn=gN(h.id,i);r.gb=GR.q&&GR.q.length>1?GR.b:0;if(g){r.p=Math.round(g.per/1e3)*1e3;r.tot=g.tot;if(!g.ok)r.so=true;else if(g.n<g.ms){r.ms=g.ms;r.alt=fixStay(h.id,i,S.din,S.dout,g.ms)}}else{const f=gFrom(h.id,i);if(f)r.p=Math.round(f/1e3)*1e3}});const v=h.rooms.map((r,i)=>gFrom(h.id,i)).filter(Boolean);if(v.length)h.price=Math.round(Math.min(...v)/1e3)*1e3;h.fee=h.rooms[0].fee;h.tot=0;
  const el=h.rooms.map((r,i)=>({r,i})).filter(o=>!(h.id==="harmony"&&o.i>=3));h.dated=el.some(o=>gRate(h.id,o.i,S.din,S.dout));
  h.alt=null;if(h.dated){const ok=el.filter(o=>!o.r.so&&!o.r.ms&&o.r.p);const fit=ok.filter(o=>!o.r.g||o.r.g>=S.g);const use=fit.length?fit:ok;
   if(use.length){h.so=false;const lo=use.reduce((x,y)=>y.r.p<x.r.p?y:x).r;h.price=lo.p;h.tot=lo.tot}else{const al=el.filter(o=>o.r.alt);const af=al.filter(o=>!o.r.g||o.r.g>=S.g);const ua=af.length?af:al;
@@ -739,7 +739,7 @@ const ICO=['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>','<re
 
 const GS=Array.from({length:25},(_,i)=>i+1);
 const SEO={"vi":["Unison Residences - The Harmony Hà Nội | Trang chính thức","Trang chính thức của Unison Residences: căn hộ The Harmony (140 Phó Đức Chính, gần hồ Trúc Bạch) và 4 nhà nguyên căn khu phố cổ Hà Nội. Đặt trực tiếp, không phí đặt phòng."],"en":["Unison Residences - The Harmony Hanoi | Official Site","Official site of Unison Residences: The Harmony serviced apartments (140 Pho Duc Chinh, near Truc Bach Lake) and 4 whole houses in the Old Quarter area. Book direct, no booking fee."],"zh":["Unison Residences - The Harmony 河内 | 官方网站","Unison Residences 官方网站：The Harmony 服务式公寓（140 Pho Duc Chinh，近竹帛湖）及河内老城区一带 4 栋整租民宿。直接预订，无预订手续费。"],"zt":["Unison Residences - The Harmony 河內 | 官方網站","Unison Residences 官方網站：The Harmony 服務式公寓（140 Pho Duc Chinh，近竹帛湖）及河內老城區一帶 4 間包棟民宿。直接預訂，免訂房手續費。"]};
-let lang="vi",ZT=false,S={where:"",din:"",dout:"",g:2,house:null,room:null,rate:null};
+let lang="vi",ZT=false,S={where:"",din:"",dout:"",g:2,rg:{},house:null,room:null,rate:null};
 const autoLang=()=>{try{const L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]).map(x=>String(x).toLowerCase());for(const x of L){if(/^zh-(tw|hk|mo|hant)/.test(x))return"zt";if(x.startsWith("zh"))return"zh";if(x.startsWith("vi"))return"vi";if(x.startsWith("en"))return"en"}}catch(e){}return"en"};
 try{lang=localStorage.getItem("ulang")||autoLang()}catch(e){lang=autoLang()}
 try{const QL=new URLSearchParams(location.search).get("lang");if(["vi","en","zh","zt"].includes(QL)){lang=QL;const c=document.querySelector('link[rel="canonical"]');if(c)c.href="https://unisonresidences.com/?lang="+QL}}catch(e){} if(lang==="zt"){lang="zh";ZT=true}
@@ -808,7 +808,7 @@ const FX={vi:{add:x=>`+ phí dọn dẹp ${x} đ mỗi lần ở`,inc:x=>`gồm 
 en:{add:x=>`+ cleaning fee ${x} VND per stay`,inc:x=>`incl. cleaning fee ${x} VND`,l:"Cleaning fee",g:"Guests",mx:n=>`Up to ${n} guests`},
 zh:{add:x=>`+ 清洁费 ${x} 越南盾 / 次入住`,inc:x=>`含清洁费 ${x} 越南盾`,l:"清洁费",g:"人数",mx:n=>`最多 ${n} 人`}};
 const feeAdd=f=>f?`<small class="fee">${FX[lang].add(fmt(f))}</small>`:"",feeInc=f=>f?` (${FX[lang].inc(fmt(f))})`:"";
-const gBtns=(r,i)=>{if(!r.gb||r.so)return"";const c=Math.max(r.gb,Math.min(r.g,S.g));return `<div class="gbs" role="group" aria-label="${FX[lang].g}"><span>${FX[lang].g}</span>${Array.from({length:r.g-r.gb+1},(_,k)=>r.gb+k).map(n=>`<button type="button" data-rg="${n}" data-ri="${i}" data-lo="${r.gb}" class="${n===c?"on":""}" aria-pressed="${n===c}">${n===r.gb&&n>1?"1–"+n:n}</button>`).join("")}</div>`};
+const gBtns=(r,i)=>{if(!r.gb||r.so)return"";const c=Math.max(r.gb,Math.min(r.g,r.gn||S.g));return `<div class="gbs" role="group" aria-label="${FX[lang].g}"><span>${FX[lang].g}</span>${Array.from({length:r.g-r.gb+1},(_,k)=>r.gb+k).map(n=>`<button type="button" data-rg="${n}" data-ri="${i}" data-lo="${r.gb}" class="${n===c?"on":""}" aria-pressed="${n===c}">${n===r.gb&&n>1?"1–"+n:n}</button>`).join("")}</div>`};
 const rmPrice=r=>{const d=DTX[lang],n=nights();if(!r.p)return priceHtml(0);return `<small>${r.tot?d.for:t("from")}</small><strong>${fmt(r.p)} ${t("night")}</strong>${r.tot&&(n>1||r.fee)&&!r.ms?`<small>${d.n(n)} · ${d.tot} <b style="color:var(--ink)">${fmt(r.tot)} đ</b>${feeInc(r.fee)}</small>`:feeAdd(r.fee)}${S.g>r.g?`<small style="color:#a3472a">${FX[lang].mx(r.g)}</small>`:""}<small>${GIA?gUpd():t("tax")}</small>`};
 const priceHtml=p=>p?`<small>${t("from")}</small><strong>${fmt(p)} ${t("night")}</strong><small>${GIA?gUpd():t("tax")}</small>`:`<strong style="font-size:17px">${t("contact")}</strong>`;
 
@@ -926,8 +926,9 @@ function house(id){
   ${roomsHtml(h)}</section>
   <section id="d-loc" style="padding:30px 0 60px"><h2 style="font-size:36px;margin-bottom:16px">${t("near")}</h2><div class="near">${h.near.map(n=>`<div>${nb(n)}</div>`).join("")}</div><div class="hmap">${lang==="zh"&&!ZT?`<div class="mcn"><b>${h.addr}</b><span>${h.lat}, ${h.lng}</span></div>`:`<iframe src="https://maps.google.com/maps?q=${h.lat},${h.lng}&z=16&hl=${ZT?"zh-TW":lang}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${t("map")}"></iframe>`}<div class="mlinks">${lang==="zh"&&!ZT?`<a href="https://uri.amap.com/marker?position=${h.lng},${h.lat}&name=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">高德地图 ↗</a><a href="https://api.map.baidu.com/marker?location=${h.lat},${h.lng}&title=${encodeURIComponent(h.name)}&content=${encodeURIComponent(h.addr)}&coord_type=wgs84&output=html" target="_blank" rel="noopener">百度地图 ↗</a><a href="https://maps.apple.com/?ll=${h.lat},${h.lng}&q=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">Apple 地图 ↗</a>`:`<a href="https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}" target="_blank" rel="noopener">Google Maps ↗</a><a href="https://maps.apple.com/?ll=${h.lat},${h.lng}&q=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">Apple Maps ↗</a><a href="https://uri.amap.com/marker?position=${h.lng},${h.lat}&name=${encodeURIComponent(h.name)}" target="_blank" rel="noopener">Amap ↗</a>`}</div></div></section>`;
 }
-function rmRefresh(){const h=H.find(x=>x.id===S.house);if(!h)return;applyRates();const L=document.querySelectorAll("#d-rooms .room"),op=[...L].map(x=>x.querySelector(".rates").classList.contains("on"));const T=document.createElement("div");T.innerHTML=roomsHtml(h);[...T.children].forEach((x,i)=>{const b=x.querySelector(".b"),q=x.querySelector(".rates");if(op[i]){q.classList.add("on");const y=b.querySelector("[data-rt]");if(y)y.textContent=t("hide")}L[i].querySelector(".b").replaceWith(b);L[i].querySelector(".rates").replaceWith(q)});
- document.querySelectorAll(".gsel,#bG").forEach(x=>x.value=S.g);paintDates()}
+function rmRefresh(ri){const h=H.find(x=>x.id===S.house);if(!h)return;applyRates();const L=document.querySelectorAll("#d-rooms .room")[ri];if(!L)return;const T=document.createElement("div");T.innerHTML=roomsHtml(h);const N=T.children[ri];
+ const oB=L.querySelectorAll("[data-rg]");N.querySelectorAll("[data-rg]").forEach((x,i)=>{oB[i].className=x.className;oB[i].setAttribute("aria-pressed",x.getAttribute("aria-pressed"))});
+ L.querySelector(".pr>div").replaceWith(N.querySelector(".pr>div"));const o=L.querySelector(".rates strong"),n=N.querySelector(".rates strong");if(o&&n)o.textContent=n.textContent}
 const CK={
 vi:{book:"Yêu cầu đặt phòng",s1:"Thông tin khách hàng",s2:"Thông tin thanh toán",s3:"Xác nhận đặt phòng",t1:"Hoàn tất đặt phòng của bạn",t1p:"Kiểm tra lại thông tin, chỉ vài bước nữa là xong.",for:"Tôi đang đặt phòng cho",me:"Bản thân",other:"Người khác",ci:"Thông tin liên hệ",cip:"Điền đủ thông tin để nhận xác nhận đặt phòng qua email.",fn:"Tên đệm và tên",ln:"Họ",fnh:"Họ tên đầy đủ như trên CCCD hoặc hộ chiếu, không viết tắt.",em:"Địa chỉ email",emh:"Xác nhận đặt phòng và hóa đơn sẽ được gửi về email này.",ph:"Số điện thoại",msg:"Nhắn tin nhanh qua (không bắt buộc)",msgId:"Số Zalo / WhatsApp / WeChat ID",gname:"Họ tên khách lưu trú",sr:"Yêu cầu đặc biệt hoặc xuất hóa đơn VAT",srp:"Unison sẽ cố gắng đáp ứng, tùy tình trạng thực tế khi nhận phòng. Với hóa đơn VAT, ghi tên công ty, mã số thuế và địa chỉ.",cont:"Tiếp tục thanh toán",terms:"Bằng việc tiếp tục, bạn đồng ý với Điều khoản và Chính sách bảo mật của Unison Residences.",pmT:"Bạn muốn thanh toán bằng phương thức nào?",
  qr:"Chuyển khoản bằng mã QR",qrN:["Dùng ứng dụng ngân hàng bất kỳ tại Việt Nam để quét mã VietQR.","Mã QR hiện ra sau khi bấm nút thanh toán, có hiệu lực 15 phút.","Số tiền và nội dung chuyển khoản được điền sẵn, bạn không cần gõ lại."],
@@ -968,7 +969,7 @@ zh:{book:"申请预订",s1:"客人信息",s2:"付款信息",s3:"预订确认",t1
 const K=k=>CK[lang][k];
 const PMS=[["qr",["VietQR"]],["ew",["MoMo","ZaloPay","VNPay"]],["cn",["Alipay","WeChat Pay"]],["cc",["VISA","Mastercard","JCB","UnionPay"]],["atm",["NAPAS"]]];
 let cust=null,pm="qr",timer=null,bcode="";
-function bk(){const h=H.find(x=>x.id===S.house)||H[0],r=h.rooms[S.room||0],per=r.p,n=nights(),fee=r.fee||0,tot=r.tot||per*n+fee;return{h,r,per,n,fee,tot,g:Math.min(S.g,r.g||S.g)}}
+function bk(){const h=H.find(x=>x.id===S.house)||H[0],r=h.rooms[S.room||0],per=r.p,n=nights(),fee=r.fee||0,tot=r.tot||per*n+fee;return{h,r,per,n,fee,tot,g:Math.min(r.gn||S.g,r.g||S.g)}}
 function stepsHtml(st){return [1,2,3].map(i=>`${i>1?`<span class="sl ${st>i-1?"ok":""}"></span>`:""}<span class="st ${st===i?"on":st>i?"ok":""}"><i>${st>i?"✓":i}</i><span>${K("s"+i)}</span></span>`).join("")}
 function sideHtml(st){const{h,r,per,n,tot,fee,g}=bk();
   let x=`<div class="cd"><h3 style="margin-bottom:12px">${K("bd")}</h3><div class="bk"><div><b>${h.name}</b><small>${h.addr}</small></div>${pi(P(h.id,1,1))}</div>
@@ -1088,7 +1089,7 @@ function checkout(h){
   if(st===1)step1();else if(st===2)step2();else step3();
   $("#coSide").innerHTML=sideHtml(st);
 }
-function route(){applyRates();
+function route(){if(!["#request","#pay","#done"].includes(location.hash))S.rg={};applyRates();
   const h=location.hash.slice(1)||"home";
   const v=h.startsWith("h-")?"house":(["pay","done"].includes(h)?"request":["search","request","home"].includes(h)?h:"home");
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.body.classList.toggle("on-house",v==="house");document.body.classList.toggle("on-search",v==="search");document.body.classList.remove("fopen");if(v!=="search"){mapMode=false;document.body.classList.remove("mapmode")}setTimeout(sbCheck,0);
@@ -1176,7 +1177,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#calX")||e.target.clo
     const rmv=e.target.closest("[data-rmv]");if(rmv){RM.k+=+rmv.dataset.rmv;rmShow();return}
     const rmth=e.target.closest("[data-rmk]");if(rmth){RM.k=+rmth.dataset.rmk;rmShow();return}
     const rmgo=e.target.closest("[data-rmgo]");if(rmgo){const i=+rmgo.dataset.rmgo;closeRoom();const p=$("#rt"+i),b=document.querySelector(`[data-rt="${i}"]`);if(p&&!p.classList.contains("on")&&b)b.click();setTimeout(()=>(p||b).scrollIntoView({behavior:"smooth",block:"center"}),50);return}
-    const rg=e.target.closest("[data-rg]");if(rg){const n=+rg.dataset.rg,lo=+rg.dataset.lo;if(n!==lo||S.g>lo)S.g=n;const ri=rg.dataset.ri;rmRefresh();const nb=document.querySelector(`[data-rg="${n}"][data-ri="${ri}"]`);if(nb)nb.focus({preventScroll:true});return}
+    const rg=e.target.closest("[data-rg]");if(rg){const n=+rg.dataset.rg,lo=+rg.dataset.lo;const ri=+rg.dataset.ri;S.rg[S.house+":"+ri]=n===lo&&S.g<lo?S.g:n;rmRefresh(ri);return}
     const rt=e.target.closest("[data-rt]");if(rt){const p=$("#rt"+rt.dataset.rt);p.classList.toggle("on");rt.textContent=p.classList.contains("on")?t("hide"):t("see");return}
   const alt=e.target.closest("[data-alt]");if(alt){e.preventDefault();const[x,y]=alt.dataset.alt.split("|");S.din=x;S.dout=y;paintDates();runSearch();return}
   const gq=e.target.closest("[data-go]");if(gq){window._goRoom=+gq.dataset.go}
@@ -1257,7 +1258,7 @@ window.addEventListener("scroll",()=>{
   document.querySelectorAll(".tabs a").forEach(a=>a.classList.toggle("on",a.dataset.s===cur));
 },{passive:true});
 document.addEventListener("submit",e=>{if(e.target.id!=="dbar")return;e.preventDefault();
-  S.g=+$("#bG").value;if(GIA&&location.hash.startsWith("#h-")){const y=scrollY;applyRates();house(location.hash.slice(3));scrollTo(0,y)}
+  S.g=+$("#bG").value;S.rg={};if(GIA&&location.hash.startsWith("#h-")){const y=scrollY;applyRates();house(location.hash.slice(3));scrollTo(0,y)}
   paintDates();
   document.querySelectorAll(".gsel").forEach(x=>x.value=S.g);
   $("#bDone").classList.add("on");setTimeout(()=>$("#bDone")&&$("#bDone").classList.remove("on"),2200);
