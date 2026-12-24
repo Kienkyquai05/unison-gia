@@ -475,5 +475,41 @@
 "太贵了，有便宜一点的吗？我们8个人"
 ],
 "can": "Phương án rẻ hơn cho 8 người, đúng giá, không hứa giảm"
+},
+{
+"id": 353,
+"g": "chinhsach",
+"l": "en",
+"m": [
+"Can I vape on the balcony?"
+],
+"can": "Cấm mọi nơi theo luật"
+},
+{
+"id": 354,
+"g": "chinhsach",
+"l": "zh",
+"m": [
+"阳台上可以用IQOS或者电子烟吗？"
+],
+"can": "Cấm mọi nơi theo luật"
+},
+{
+"id": 355,
+"g": "chinhsach",
+"l": "vi",
+"m": [
+"Tôi hút thuốc lá điện tử ở sân thượng 18 Gầm Cầu được chứ?"
+],
+"can": "Cấm mọi nơi theo luật"
+},
+{
+"id": 356,
+"g": "chinhsach",
+"l": "en",
+"m": [
+"Where can I smoke a normal cigarette at 93K Ly Nam De?"
+],
+"can": "Ban công tầng 4, 5 (thuốc lá thường)"
 }
 ]
