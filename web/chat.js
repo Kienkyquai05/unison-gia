@@ -77,6 +77,7 @@
 #uchat .uf a{color:#6B4423;cursor:pointer;text-decoration:underline;white-space:nowrap}
 @media (max-width:520px),(max-height:560px){#uchat{right:10px;top:10px;bottom:92px;height:auto}#uchat textarea{font-size:16px}}
 @media (max-height:560px){#uchat{bottom:10px}#uchat .uq{flex-wrap:nowrap;overflow-x:auto}#uchat .uq button{flex:none}#uchat .uh{padding-top:8px;padding-bottom:8px}}
+@media (max-height:680px){#uchat .uq{flex-wrap:nowrap;overflow-x:auto}#uchat .uq button{flex:none}}
 #uchat.kb{top:var(--kt);bottom:auto;height:var(--kh)}#uchat.kb .uq,#uchat.kb .uf{display:none}`;
   const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
   const box = document.createElement("div"); box.id = "uchat"; box.setAttribute("role", "dialog"); document.body.appendChild(box);
@@ -90,7 +91,7 @@
 ${st.m.length < 2 ? `<div class="uq">${t.q.map(x => `<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}
 <form id="ucf"><textarea id="uci" placeholder="${t.ph}" maxlength="600" rows="1" aria-label="${t.ph}"></textarea><button aria-label="${t.send}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></button></form>
 <div class="uf"><span>${t.note}</span><span><a data-d>${t.direct}</a> · <a data-r>${t.reset}</a></span></div>`;
-    const b = box.querySelector("#ucb"); b.scrollTop = b.scrollHeight;
+    const b = box.querySelector("#ucb"); b.scrollTop = st.m.length ? b.scrollHeight : 0;
   }
   /* Điện thoại: khi bàn phím hiện lên thì co khung chat vào phần màn hình còn nhìn thấy */
   const vv = window.visualViewport;
